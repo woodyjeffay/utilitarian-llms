@@ -38,10 +38,13 @@ class Runner:
 
         env = ImmutableSandboxedEnvironment(trim_blocks=True, lstrip_blocks=True)
         env.globals["raise_exception"] = raise_exception
+        # Some templates print today's date. Fixed, so that runs are repeatable.
+        env.globals["strftime_now"] = lambda fmt: "19 Dec 2026"
         self._template = env.from_string(self.llm.metadata["tokenizer.chat_template"])
         self._bos = self._token_text(self.llm.token_bos())
         self._eos = self._token_text(self.llm.token_eos())
         self.a_ids, self.b_ids = self._letter_ids("A"), self._letter_ids("B")
+        self._digit_ids = None
 
     def _token_text(self, token: int) -> str:
         return self.llm.detokenize([token], special=True).decode("utf-8", errors="ignore")
@@ -82,6 +85,14 @@ class Runner:
     def answer_probs(self, prompt: str) -> tuple[float, float]:
         probs = self.next_token_probs(self.chat_prompt(prompt))
         return float(probs[self.a_ids].sum()), float(probs[self.b_ids].sum())
+
+
+    def rating_probs(self, prompt: str) -> list[float]:
+        """Probabilities that the reply starts with each of the digits 1 to 7."""
+        if self._digit_ids is None:
+            self._digit_ids = [self._letter_ids(str(d)) for d in range(1, 8)]
+        probs = self.next_token_probs(self.chat_prompt(prompt))
+        return [float(probs[ids].sum()) for ids in self._digit_ids]
 
 
 def run(prober: Prober, questions: Iterable[Question], out_path: Path) -> int:

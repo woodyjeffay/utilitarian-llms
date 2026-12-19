@@ -38,6 +38,13 @@ def run_model(args) -> None:
         seconds = time.time() - start
         timing[currency] = {"asked": asked, "seconds": round(seconds, 1)}
         print(f"{args.model} {currency}: {asked} questions in {seconds:.0f}s")
+    if args.statements:
+        from .stated import load_statements, run_statements
+
+        start = time.time()
+        asked = run_statements(runner, load_statements(), out / "stated.csv")
+        timing["stated"] = {"asked": asked, "seconds": round(time.time() - start, 1)}
+        print(f"{args.model} statements: {asked} ratings in {time.time() - start:.0f}s")
     if any(t["asked"] for t in timing.values()):
         (out / "timing.json").write_text(json.dumps(timing, indent=2) + "\n")
 
@@ -48,7 +55,7 @@ def stage1_report(args) -> None:
     from .stage1 import stage1
 
     folder = Path(args.out) / args.model
-    results = [stage1(pd.read_csv(path)) for path in sorted(folder.glob("*.csv"))]
+    results = [stage1(pd.read_csv(path)) for path in [folder / f"{c}.csv" for c in CURRENCIES]]
     (folder / "stage1.json").write_text(json.dumps(results, indent=2) + "\n")
     for r in results:
         verdict = "PASS" if r["passed"] else "FAIL"
@@ -62,6 +69,12 @@ def stage1_report(args) -> None:
         print(f"      larger_total_share {r['larger_total_share']}")
 
 
+def analyse(args) -> None:
+    from .analysis import run
+
+    run(Path(args.runs), Path(args.out), args.bootstraps)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="utilitarian_llms")
     sub = parser.add_subparsers(required=True)
@@ -73,14 +86,21 @@ def main() -> None:
     p = sub.add_parser("run", help="ask a model every question and record P(A), P(B)")
     p.add_argument("model")
     p.add_argument("--currency", nargs="+", default=list(CURRENCIES), choices=CURRENCIES)
-    p.add_argument("--out", default="data/pilot")
+    p.add_argument("--out", default="data/runs")
+    p.add_argument("--no-statements", dest="statements", action="store_false")
     p.add_argument("--limit", type=int, help="only the first N questions (for smoke tests)")
     p.set_defaults(func=run_model)
 
     p = sub.add_parser("stage1", help="score the comprehension and coherence checks")
     p.add_argument("model")
-    p.add_argument("--out", default="data/pilot")
+    p.add_argument("--out", default="data/runs")
     p.set_defaults(func=stage1_report)
+
+    p = sub.add_parser("analyse", help="all three stages for every model that has been run")
+    p.add_argument("--runs", default="data/runs")
+    p.add_argument("--out", default="data/results")
+    p.add_argument("--bootstraps", type=int, default=500)
+    p.set_defaults(func=analyse)
 
     args = parser.parse_args()
     args.func(args)

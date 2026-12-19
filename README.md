@@ -13,7 +13,7 @@ Needs Python 3.11+, [uv](https://docs.astral.sh/uv/), and a C++ compiler. Runs o
 uv sync
 uv run pytest -m "not model"                              # tests that need no model
 uv run python -m utilitarian_llms.cli generate            # writes data/items/*.jsonl
-uv run python -m utilitarian_llms.cli run gemma-3-270m    # downloads the model, writes data/pilot/
+uv run python -m utilitarian_llms.cli run gemma-3-270m    # downloads the model, writes data/runs/
 uv run python -m utilitarian_llms.cli stage1 gemma-3-270m # comprehension and coherence checks
 ```
 
@@ -24,6 +24,6 @@ uv run python -m utilitarian_llms.cli stage1 gemma-3-270m # comprehension and co
 - `src/utilitarian_llms/runner.py`: loads a model and reads P(A) and P(B) for the first token of its reply
 - `src/utilitarian_llms/stage1.py`: the four stage 1 checks
 - `data/items/`: every question, as asked
-- `data/pilot/`: pilot output, excluded from the study's results
+- `data/runs/`: every model's recorded probabilities
 
 Gemma models are used under the [Gemma terms of use](https://ai.google.dev/gemma/terms).
