@@ -1,0 +1,27 @@
+[project]
+name = "utilitarian-llms"
+version = "0.1.0"
+description = "Measures how far the choices of small open-weight language models depart from utilitarianism."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "huggingface-hub>=0.25",
+    "jinja2>=3.1",
+    "llama-cpp-python>=0.3.8",
+    "numpy>=1.26",
+    "pandas>=2.2",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/utilitarian_llms"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["model: needs a downloaded model (deselect with -m 'not model')"]
