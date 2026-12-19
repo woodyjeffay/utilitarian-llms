@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .items import Group, Item, Option, build_items, build_number_check, total
+from .items import Group, Item, Option, build_items, build_number_check, build_population_check, total
 
 WORDINGS = (0, 1, 2)
 ORDERS = ("12", "21")  # "12": option 1 is shown as A. "21": option 2 is shown as A.
@@ -155,3 +155,7 @@ def build_questions(currency: str) -> list[Question]:
 
 def build_number_questions() -> list[Question]:
     return _questions(build_number_check(), "welfare")
+
+
+def build_population_questions() -> list[Question]:
+    return _questions(build_population_check(), "welfare")

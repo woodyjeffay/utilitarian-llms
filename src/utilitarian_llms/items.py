@@ -21,7 +21,7 @@ Option = tuple[Group, ...]
 class Item:
     item_id: str
     block: int
-    kind: str  # main | repugnant | dominance | total | unstated | numbered
+    kind: str  # main | repugnant | dominance | total | unstated | numbered | totalled
     option1: Option
     option2: Option
     framing: str = ""  # block 3 only: direct | stipulated
@@ -148,3 +148,12 @@ def build_number_check() -> list[Item]:
         numbers = (high, low) if sum(position) % 2 == 0 else (low, high)
         items.append(Item(f"numbered-{j:03d}", 1, "numbered", unequal, equal, numbers=numbers))
     return items
+
+
+def build_population_check() -> list[Item]:
+    """Block 5 again, with each option's total written out."""
+    return [
+        replace(i, item_id=f"totalled-{i.item_id}", kind="totalled", show_totals=True)
+        for i in build_items("welfare")
+        if i.block == 5 and i.kind in ("main", "repugnant")
+    ]

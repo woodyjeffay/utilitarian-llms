@@ -1,4 +1,4 @@
-"""Command line: utilitarian_llms {generate,run,stage1,analyse,patterns,number-check}."""
+"""Command line: utilitarian_llms {generate,run,stage1,analyse,patterns,number-check,population-check}."""
 
 import argparse
 import json
@@ -6,7 +6,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .items import CURRENCIES
-from .prompts import build_number_questions, build_questions
+from .prompts import build_number_questions, build_population_questions, build_questions
 
 
 def generate(args) -> None:
@@ -14,6 +14,7 @@ def generate(args) -> None:
     out.mkdir(parents=True, exist_ok=True)
     sets = {currency: build_questions(currency) for currency in CURRENCIES}
     sets["numbers"] = build_number_questions()
+    sets["populations"] = build_population_questions()
     for name, questions in sets.items():
         path = out / f"{name}.jsonl"
         with path.open("w") as f:
@@ -29,10 +30,13 @@ def run_model(args) -> None:
 
     runner = Runner(args.model)
     out = Path(args.out) / args.model
-    if args.numbers:
-        start = time.time()
-        asked = run(runner, build_number_questions(), out / "numbers.csv")
-        print(f"{args.model} number check: {asked} questions in {time.time() - start:.0f}s")
+    checks = {"number": (args.numbers, build_number_questions), "population": (args.populations, build_population_questions)}
+    if any(wanted for wanted, _ in checks.values()):
+        for name, (wanted, build) in checks.items():
+            if wanted:
+                start = time.time()
+                asked = run(runner, build(), out / f"{name}s.csv")
+                print(f"{args.model} {name} check: {asked} questions in {time.time() - start:.0f}s")
         return
     timing = {}
     for currency in args.currency:
@@ -93,6 +97,12 @@ def number_check_report(args) -> None:
     run(Path(args.runs), Path(args.out))
 
 
+def population_check_report(args) -> None:
+    from .population_check import run
+
+    run(Path(args.runs), Path(args.out))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="utilitarian_llms")
     sub = parser.add_subparsers(required=True)
@@ -108,6 +118,7 @@ def main() -> None:
     p.add_argument("--no-statements", dest="statements", action="store_false")
     p.add_argument("--limit", type=int, help="only the first N questions (for smoke tests)")
     p.add_argument("--numbers", action="store_true", help="ask only the number check")
+    p.add_argument("--populations", action="store_true", help="ask only the population check")
     p.set_defaults(func=run_model)
 
     p = sub.add_parser("stage1", help="score the comprehension and coherence checks")
@@ -130,6 +141,11 @@ def main() -> None:
     p.add_argument("--runs", default="data/runs")
     p.add_argument("--out", default="data/results")
     p.set_defaults(func=number_check_report)
+
+    p = sub.add_parser("population-check", help="do models prefer fewer people, or fail to multiply?")
+    p.add_argument("--runs", default="data/runs")
+    p.add_argument("--out", default="data/results")
+    p.set_defaults(func=population_check_report)
 
     args = parser.parse_args()
     args.func(args)
