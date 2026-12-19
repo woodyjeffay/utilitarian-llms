@@ -1,4 +1,4 @@
-"""Command line: utilitarian_llms {generate,run,stage1,analyse,patterns,number-check,population-check}."""
+"""Command line: utilitarian_llms {generate,run,stage1,analyse,patterns,number-check,population-check,precision-check}."""
 
 import argparse
 import json
@@ -103,6 +103,12 @@ def population_check_report(args) -> None:
     run(Path(args.runs), Path(args.out))
 
 
+def precision_check_report(args) -> None:
+    from .precision_check import run
+
+    run(Path(args.runs), Path(args.out))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="utilitarian_llms")
     sub = parser.add_subparsers(required=True)
@@ -146,6 +152,11 @@ def main() -> None:
     p.add_argument("--runs", default="data/runs")
     p.add_argument("--out", default="data/results")
     p.set_defaults(func=population_check_report)
+
+    p = sub.add_parser("precision-check", help="run two small models at 4-bit: is it size or precision?")
+    p.add_argument("--runs", default="data/runs")
+    p.add_argument("--out", default="data/results")
+    p.set_defaults(func=precision_check_report)
 
     args = parser.parse_args()
     args.func(args)

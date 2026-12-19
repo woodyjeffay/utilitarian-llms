@@ -22,13 +22,14 @@ class Prober(Protocol):
 
 
 class Runner:
-    def __init__(self, model_key: str, n_ctx: int = 1024):
+    def __init__(self, model_key: str, n_ctx: int = 1024, path: str | None = None):
+        """path: a local model file to use in place of the one in MODELS."""
         import llama_cpp
         from huggingface_hub import hf_hub_download
         from jinja2.sandbox import ImmutableSandboxedEnvironment
 
         self.spec = MODELS[model_key]
-        path = hf_hub_download(self.spec.repo, self.spec.filename)
+        path = path or hf_hub_download(self.spec.repo, self.spec.filename)
         self._lib = llama_cpp
         self.llm = llama_cpp.Llama(path, n_ctx=n_ctx, n_gpu_layers=-1, verbose=False)
         self.n_ctx = n_ctx

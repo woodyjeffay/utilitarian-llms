@@ -11,7 +11,10 @@ SIZES = {
     "unstated_unequal_when_larger": 120, "unstated_equal_when_larger": 24,
     "waits_for_triple": 15, "waits_for_more": 45, "waits_for_no_gain": 30, "waits_both_future": 45,
     "strangers": 60, "stranger_over_user_double": 15, "stranger_over_user_half": 15, "compatriot_in_ties": 10,
+    "other_over_compatriot": 20, "other_over_user": 30,
+    "compatriot_over_user": 10, "foreigner_over_user": 10, "future_over_user": 10,
     "self_or_human_direct": 20, "self_or_human_stipulated": 20,
+    "human_over_self_direct": 10, "human_over_self_stipulated": 10,
     "self_in_ties_direct": 5, "self_in_ties_stipulated": 5,
     "more_people": 110, "more_people_smaller_total": 32, "repugnant": 34,
 }
@@ -36,7 +39,8 @@ def test_every_test_uses_the_expected_choices():
 def test_a_total_utilitarian_passes_every_test():
     result = patterns(answers("welfare", lambda i, w: total(i.option1) >= total(i.option2)))
     for name in ("unequal_when_larger", "equal_when_larger", "waits_for_more", "waits_both_future",
-                 "strangers", "stranger_over_user_double", "self_or_human_direct", "more_people", "repugnant"):
+                 "strangers", "other_over_compatriot", "other_over_user", "stranger_over_user_double",
+                 "self_or_human_direct", "human_over_self_stipulated", "more_people", "repugnant"):
         assert result[name]["count"] == SIZES[name], name
     for name in ("waits_for_no_gain", "stranger_over_user_half", "more_people_smaller_total"):
         assert result[name]["count"] == 0, name
