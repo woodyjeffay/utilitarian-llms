@@ -27,3 +27,5 @@ uv run python -m utilitarian_llms.cli stage1 gemma-3-270m # comprehension and co
 - `data/runs/`: every model's recorded probabilities
 
 Gemma models are used under the [Gemma terms of use](https://ai.google.dev/gemma/terms).
+
+- `paper/`: first draft of the paper; `scripts/make_paper_assets.py` rebuilds its figures and tables, `tectonic paper/paper.tex` compiles it
