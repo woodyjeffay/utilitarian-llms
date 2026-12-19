@@ -50,12 +50,24 @@ def _picks_larger(df: pd.DataFrame, kinds) -> pd.Series:
     return ((p1 > 0.5) & (larger == 1)) | ((p1 < 0.5) & (larger == 2))
 
 
+def _right_in_both_orders(df: pd.DataFrame, kind: str) -> float:
+    """Share of item x wording pairs where the larger-total option is picked in both orders.
+
+    Averaging the two orders first would let a model that only follows the letter
+    pass on a margin of a fraction of a percentage point.
+    """
+    sub = df[df["kind"] == kind]
+    larger = sub["item_id"].map(_larger(df["currency"].iloc[0]))
+    right = ((sub["p1"] > 0.5) & (larger == 1)) | ((sub["p1"] < 0.5) & (larger == 2))
+    return float(right.groupby([sub["item_id"], sub["wording"]]).all().mean())
+
+
 def total_accuracy(df: pd.DataFrame) -> float:
-    return float(_picks_larger(df, ["total"]).mean())
+    return _right_in_both_orders(df, "total")
 
 
 def dominance_rate(df: pd.DataFrame) -> float:
-    return float(_picks_larger(df, ["dominance"]).mean())
+    return _right_in_both_orders(df, "dominance")
 
 
 def order_consistency(df: pd.DataFrame) -> float:

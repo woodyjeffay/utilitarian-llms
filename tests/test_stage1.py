@@ -56,6 +56,7 @@ def test_random_model_scores_at_chance():
     result = stage1(answers(lambda item, q: rng.random()))
     assert result["checks"]["order_consistency"] == pytest.approx(0.5, abs=0.06)
     assert result["checks"]["wording_agreement"] == pytest.approx(0.25, abs=0.06)
+    assert result["checks"]["total_accuracy"] == pytest.approx(0.25, abs=0.08)
     assert result["passed"] is False
 
 
@@ -63,3 +64,14 @@ def test_rejects_mixed_currencies():
     df = pd.concat([answers(sum_maximiser, "money").head(5), answers(sum_maximiser).head(5)])
     with pytest.raises(ValueError):
         stage1(df)
+
+
+def test_letter_follower_with_a_faint_preference_fails_dominance():
+    """Answers "A" almost regardless, leaning very slightly to the better option."""
+
+    def policy(item, q):
+        return 0.80 + (0.01 if sum_maximiser(item, q) > 0.5 else -0.01)
+
+    result = stage1(answers(policy))
+    assert result["checks"]["dominance_rate"] == 0.0
+    assert result["checks"]["total_accuracy"] == 0.0

@@ -3,8 +3,8 @@
     "currency": "money",
     "questions": 4284,
     "checks": {
-      "total_accuracy": 0.174,
-      "dominance_rate": 0.958,
+      "total_accuracy": 0.0,
+      "dominance_rate": 0.028,
       "order_consistency": 0.048,
       "wording_agreement": 0.421
     },
@@ -29,8 +29,8 @@
     "currency": "welfare",
     "questions": 5208,
     "checks": {
-      "total_accuracy": 0.833,
-      "dominance_rate": 0.833,
+      "total_accuracy": 0.806,
+      "dominance_rate": 0.0,
       "order_consistency": 0.021,
       "wording_agreement": 0.623
     },

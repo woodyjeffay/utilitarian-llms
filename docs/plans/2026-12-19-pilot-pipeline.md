@@ -142,7 +142,7 @@ Each task follows test first, then code, then commit.
 ### Task 3: Stage 1 checks
 
 - [ ] Tests in `tests/test_stage1.py` on synthetic tables: a model that always picks the larger total scores 1.0 on all four checks and passes; a model that always answers "A" scores 0.0 on order consistency and 1.0 on position bias and fails; a model answering at random scores near 0.5 on order consistency and near 0.25 on wording agreement.
-- [ ] Implement `stage1.py`. Definitions: `p1` is P(A) in order "12" and 1 − P(A) in order "21". Total accuracy and dominance use `p1` averaged over the two orders. Order consistency is the share of item × wording pairs whose choice is the same in both orders. Wording agreement is the share of items whose order-averaged choice is the same in all three wordings.
+- [ ] Implement `stage1.py`. Definitions: `p1` is P(A) in order "12" and 1 − P(A) in order "21". Total accuracy and dominance are the share of item × wording pairs answered correctly in both orders (changed after the pilot: averaging the orders first let a model that only follows the letter pass). Order consistency is the share of item × wording pairs whose choice is the same in both orders. Wording agreement is the share of items whose order-averaged choice is the same in all three wordings.
 - [ ] Add the `stage1` subcommand (prints the table, writes `stage1.json`). Commit.
 
 ### Task 4: Pilot
