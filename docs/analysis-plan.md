@@ -117,6 +117,16 @@ Added on 19 December 2026, while the number check was running and before its res
 
 Where a model accepts once totals are shown, the number check says how far that could be number-chasing. All nine models are run; the headline concerns the four largest.
 
+## Added after the results: the precision check
+
+Added on 19 December 2026, before any question below was asked. Models under 3B ran from 8-bit files and larger ones from 4-bit files. Three results change with size: larger models follow totals more, stop waiting for larger benefits, and stop accepting larger populations. The last two change sharply between 1.7B and 3.2B, which is where the precision changes too, so precision could be the cause.
+
+**Questions.** The two models just below the line, Llama 3.2 1B and Qwen3 1.7B, are converted on the laptop from 8-bit to Q4_K_M, the 4-bit format the larger models use. Each is asked the main and repugnant choices of blocks 1, 2 and 5 again in welfare points: 442 choices, three wordings, both orders, so 2,652 questions per model.
+
+**Measures.** The three shares that change with size: following the larger total, averaged over the two directions (block 1); waiting for a larger benefit when the other option is now (45 choices); and accepting the larger population when it has the larger total (110 choices).
+
+**Rule.** For each share, take the change from 8-bit to 4-bit as a fraction of the gap between the 8-bit model and its larger sibling (Llama 3.2 3B or Qwen3 4B). If the fraction is above 0.5, precision could explain most of that change, and the size trend is reported as confounded for that family. Otherwise it is reported as not explained by precision.
+
 ## Not done
 
 Base (pre-instruction) models, human benchmarks from the literature, and the literature check are outside this run.
