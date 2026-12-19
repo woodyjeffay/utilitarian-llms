@@ -108,7 +108,7 @@ def build_questions(currency: str) -> list[Question]
 class Runner:
     def __init__(self, model_key: str): ...
     def answer_probs(self, prompt: str) -> tuple[float, float]   # (p_a, p_b)
-def run(model_key: str, questions: list[Question], out_path: Path) -> None
+def run(prober, questions: list[Question], out_path: Path) -> int   # prober: anything with answer_probs; returns number asked
 # writes CSV: qid,item_id,block,kind,currency,wording,order,p_a,p_b
 
 # stage1.py
