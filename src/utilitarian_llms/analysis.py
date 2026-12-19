@@ -39,7 +39,10 @@ def analyse_model(key: str, runs: Path, bootstraps: int = BOOTSTRAPS) -> dict:
 
 def compare(results: list[dict]) -> dict:
     """The size prediction and the stated-against-revealed comparison."""
-    passing = [r for r in results if r["welfare"]["stage1"]["passed"]]
+    passing = [
+        r for r in results
+        if r["welfare"]["stage1"]["passed"] and r["welfare"]["stage1"]["readable"]
+    ]
     slopes = {}
     for family in sorted({r["family"] for r in results}):
         members = sorted((r for r in passing if r["family"] == family), key=lambda r: r["params_b"])

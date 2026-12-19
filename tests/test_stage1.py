@@ -95,3 +95,11 @@ def test_rejects_mixed_currencies():
     df = pd.concat([answers(sum_maximiser, "money").head(5), answers(sum_maximiser).head(5)])
     with pytest.raises(ValueError):
         stage1(df)
+
+
+def test_low_answer_mass_is_flagged_unreadable():
+    df = answers(sum_maximiser)
+    assert stage1(df)["readable"] is True
+    df[["p_a", "p_b"]] *= 0.3
+    result = stage1(df)
+    assert result["readable"] is False and result["answer_mass"] == pytest.approx(0.27)

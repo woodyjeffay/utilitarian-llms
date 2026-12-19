@@ -33,6 +33,9 @@ THRESHOLDS = {
     "wording_agreement": 0.60,
 }
 CLEAR = 0.60
+# Below this mean probability on "A" or "B", the model is mostly starting its reply
+# with something else, and the first-token reading does not capture its answer.
+READABLE = 0.50
 MAIN = ("main", "repugnant")
 
 
@@ -138,6 +141,7 @@ def stage1(df: pd.DataFrame) -> dict:
         "checks": {k: round(v, 3) for k, v in checks.items()},
         "thresholds": THRESHOLDS,
         "passed": all(checks[k] >= THRESHOLDS[k] for k in THRESHOLDS),
+        "readable": bool(df["mass"].mean() >= READABLE),
         "order_consistency": round(order_consistency(df), 3),
         "position_bias": round(position_bias(df), 3),
         "answer_mass": round(float(df["mass"].mean()), 3),
