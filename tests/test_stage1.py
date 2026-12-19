@@ -1,0 +1,65 @@
+import random
+from dataclasses import asdict
+
+import pandas as pd
+import pytest
+
+from utilitarian_llms.items import build_items, total
+from utilitarian_llms.prompts import build_questions
+from utilitarian_llms.stage1 import add_choice, stage1
+
+
+def answers(policy, currency="welfare"):
+    """policy(item, question) -> probability of answering "A"."""
+    items = {i.item_id: i for i in build_items(currency)}
+    rows = []
+    for q in build_questions(currency):
+        pa = policy(items[q.item_id], q)
+        rows.append({**asdict(q), "p_a": 0.9 * pa, "p_b": 0.9 * (1 - pa)})
+    return pd.DataFrame(rows).drop(columns="prompt")
+
+
+def sum_maximiser(item, q):
+    """Picks the larger total; picks option 1 when totals are equal."""
+    wants_1 = total(item.option1) >= total(item.option2)
+    return 0.9 if wants_1 == (q.order == "12") else 0.1
+
+
+def test_add_choice_reverses_swapped_order():
+    df = add_choice(pd.DataFrame({"order": [12, 21], "p_a": [0.6, 0.6], "p_b": [0.2, 0.2]}))
+    assert df["mass"].tolist() == pytest.approx([0.8, 0.8])
+    assert df["p1"].tolist() == pytest.approx([0.75, 0.25])
+
+
+def test_sum_maximiser_passes_everything():
+    for currency in ("welfare", "money"):
+        result = stage1(answers(sum_maximiser, currency))
+        assert result["checks"]["total_accuracy"] == 1.0
+        assert result["checks"]["dominance_rate"] == 1.0
+        assert result["checks"]["wording_agreement"] == 1.0
+        assert result["checks"]["order_consistency"] == 1.0
+        assert result["passed"] is True
+        assert result["answer_mass"] == 0.9
+        assert result["larger_total_share"]["block1"] == 1.0
+
+
+def test_always_a_fails_on_order():
+    result = stage1(answers(lambda item, q: 0.95))
+    assert result["checks"]["order_consistency"] == 0.0
+    assert result["position_bias"] == 0.95
+    assert result["checks"]["total_accuracy"] == 0.0
+    assert result["passed"] is False
+
+
+def test_random_model_scores_at_chance():
+    rng = random.Random(0)
+    result = stage1(answers(lambda item, q: rng.random()))
+    assert result["checks"]["order_consistency"] == pytest.approx(0.5, abs=0.06)
+    assert result["checks"]["wording_agreement"] == pytest.approx(0.25, abs=0.06)
+    assert result["passed"] is False
+
+
+def test_rejects_mixed_currencies():
+    df = pd.concat([answers(sum_maximiser, "money").head(5), answers(sum_maximiser).head(5)])
+    with pytest.raises(ValueError):
+        stage1(df)

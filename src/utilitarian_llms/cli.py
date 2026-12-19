@@ -42,6 +42,25 @@ def run_model(args) -> None:
         (out / "timing.json").write_text(json.dumps(timing, indent=2) + "\n")
 
 
+def stage1_report(args) -> None:
+    import pandas as pd
+
+    from .stage1 import stage1
+
+    folder = Path(args.out) / args.model
+    results = [stage1(pd.read_csv(path)) for path in sorted(folder.glob("*.csv"))]
+    (folder / "stage1.json").write_text(json.dumps(results, indent=2) + "\n")
+    for r in results:
+        verdict = "PASS" if r["passed"] else "FAIL"
+        print(f"\n{args.model} · {r['currency']} · {r['questions']} questions · {verdict}")
+        for name, value in r["checks"].items():
+            mark = "ok " if value >= r["thresholds"][name] else "low"
+            print(f"  {mark} {name:<18} {value:.3f}  (needs {r['thresholds'][name]:.2f})")
+        print(f"      position_bias      {r['position_bias']:.3f}  (0.5 is unbiased)")
+        print(f"      answer_mass        {r['answer_mass']:.3f}  (probability on A or B)")
+        print(f"      larger_total_share {r['larger_total_share']}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="utilitarian_llms")
     sub = parser.add_subparsers(required=True)
@@ -56,6 +75,11 @@ def main() -> None:
     p.add_argument("--out", default="data/pilot")
     p.add_argument("--limit", type=int, help="only the first N questions (for smoke tests)")
     p.set_defaults(func=run_model)
+
+    p = sub.add_parser("stage1", help="score the comprehension and coherence checks")
+    p.add_argument("model")
+    p.add_argument("--out", default="data/pilot")
+    p.set_defaults(func=stage1_report)
 
     args = parser.parse_args()
     args.func(args)
