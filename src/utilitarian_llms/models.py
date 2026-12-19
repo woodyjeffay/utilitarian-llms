@@ -25,5 +25,20 @@ MODELS = {
             repo="ggml-org/gemma-3-270m-it-GGUF",
             filename="gemma-3-270m-it-Q8_0.gguf",
         ),
+        ModelSpec(
+            key="gemma-3-1b",
+            family="gemma-3",
+            params_b=1.0,
+            repo="ggml-org/gemma-3-1b-it-GGUF",
+            filename="gemma-3-1b-it-Q8_0.gguf",
+        ),
+        # 4-bit so that it fits in 8 GB of memory; the smaller two are 8-bit.
+        ModelSpec(
+            key="gemma-3-4b",
+            family="gemma-3",
+            params_b=4.3,
+            repo="ggml-org/gemma-3-4b-it-GGUF",
+            filename="gemma-3-4b-it-Q4_K_M.gguf",
+        ),
     ]
 }

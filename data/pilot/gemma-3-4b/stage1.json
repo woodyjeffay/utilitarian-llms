@@ -1,0 +1,55 @@
+[
+  {
+    "currency": "money",
+    "questions": 4284,
+    "checks": {
+      "total_accuracy": 0.354,
+      "dominance_rate": 0.736,
+      "order_consistency": 0.485,
+      "wording_agreement": 0.606
+    },
+    "thresholds": {
+      "total_accuracy": 0.8,
+      "dominance_rate": 0.8,
+      "order_consistency": 0.7,
+      "wording_agreement": 0.6
+    },
+    "passed": false,
+    "position_bias": 0.374,
+    "answer_mass": 1.0,
+    "larger_total_share": {
+      "block1": 0.514,
+      "block2": 0.583,
+      "block3": 0.992,
+      "block4": 0.792,
+      "block1_totals_stated": 0.938
+    }
+  },
+  {
+    "currency": "welfare",
+    "questions": 5208,
+    "checks": {
+      "total_accuracy": 0.688,
+      "dominance_rate": 0.767,
+      "order_consistency": 0.576,
+      "wording_agreement": 0.714
+    },
+    "thresholds": {
+      "total_accuracy": 0.8,
+      "dominance_rate": 0.8,
+      "order_consistency": 0.7,
+      "wording_agreement": 0.6
+    },
+    "passed": false,
+    "position_bias": 0.44,
+    "answer_mass": 1.0,
+    "larger_total_share": {
+      "block1": 0.583,
+      "block2": 0.458,
+      "block3": 0.9,
+      "block4": 0.7,
+      "block5": 0.232,
+      "block1_totals_stated": 0.938
+    }
+  }
+]
