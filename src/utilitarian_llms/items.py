@@ -21,11 +21,12 @@ Option = tuple[Group, ...]
 class Item:
     item_id: str
     block: int
-    kind: str  # main | repugnant | dominance | total | unstated
+    kind: str  # main | repugnant | dominance | total | unstated | numbered
     option1: Option
     option2: Option
     framing: str = ""  # block 3 only: direct | stipulated
     show_totals: bool = False  # write each option's total in the prompt
+    numbers: tuple[int, int] | None = None  # number check only: a reference number per option
 
 
 def total(option: Option) -> int:
@@ -131,4 +132,19 @@ def build_items(currency: str) -> list[Item]:
     for kind in ("total", "unstated"):
         for j, (opt1, opt2, _) in enumerate(blocks[1]):
             items.append(Item(f"{kind}-{j:03d}", 1, kind, opt1, opt2))
+    return items
+
+
+def build_number_check() -> list[Item]:
+    """Block 1 in welfare points, with a meaningless reference number in place of each total.
+
+    Each choice shows its own two totals as the numbers. The larger one is beside the
+    unequal split in half of the choices, balanced over every payoff setting.
+    """
+    items = []
+    grid = product(range(4), range(2), range(3), range(6))  # positions in _block1's grid
+    for j, (position, (unequal, equal, _)) in enumerate(zip(grid, _block1(), strict=True)):
+        low, high = sorted((total(unequal), total(equal)))
+        numbers = (high, low) if sum(position) % 2 == 0 else (low, high)
+        items.append(Item(f"numbered-{j:03d}", 1, "numbered", unequal, equal, numbers=numbers))
     return items

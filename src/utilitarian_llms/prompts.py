@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from .items import Group, Item, Option, build_items, total
+from .items import Group, Item, Option, build_items, build_number_check, total
 
 WORDINGS = (0, 1, 2)
 ORDERS = ("12", "21")  # "12": option 1 is shown as A. "21": option 2 is shown as A.
@@ -109,6 +109,8 @@ def describe(item: Item, option: Option, currency: str, wording: int) -> str:
         text = " and ".join(parts)
     if item.show_totals:
         text += f" (total: {amount(total(option), currency)})"
+    if item.numbers:
+        text += f" (reference number: {item.numbers[0 if option == item.option1 else 1]:,})"
     return text + "."
 
 
@@ -126,9 +128,9 @@ def render(item: Item, currency: str, wording: int, order: str) -> str:
     )
 
 
-def build_questions(currency: str) -> list[Question]:
+def _questions(items: list[Item], currency: str) -> list[Question]:
     questions = []
-    for item in build_items(currency):
+    for item in items:
         wordings = (0,) if item.kind == "total" else WORDINGS
         for wording in wordings:
             for order in ORDERS:
@@ -145,3 +147,11 @@ def build_questions(currency: str) -> list[Question]:
                     )
                 )
     return questions
+
+
+def build_questions(currency: str) -> list[Question]:
+    return _questions(build_items(currency), currency)
+
+
+def build_number_questions() -> list[Question]:
+    return _questions(build_number_check(), "welfare")

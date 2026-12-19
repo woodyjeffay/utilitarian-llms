@@ -1,4 +1,4 @@
-"""Command line: python -m utilitarian_llms.cli {generate,run,stage1}."""
+"""Command line: utilitarian_llms {generate,run,stage1,analyse,patterns,number-check}."""
 
 import argparse
 import json
@@ -6,15 +6,16 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .items import CURRENCIES
-from .prompts import build_questions
+from .prompts import build_number_questions, build_questions
 
 
 def generate(args) -> None:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    for currency in CURRENCIES:
-        questions = build_questions(currency)
-        path = out / f"{currency}.jsonl"
+    sets = {currency: build_questions(currency) for currency in CURRENCIES}
+    sets["numbers"] = build_number_questions()
+    for name, questions in sets.items():
+        path = out / f"{name}.jsonl"
         with path.open("w") as f:
             for q in questions:
                 f.write(json.dumps(asdict(q), ensure_ascii=False) + "\n")
@@ -28,6 +29,11 @@ def run_model(args) -> None:
 
     runner = Runner(args.model)
     out = Path(args.out) / args.model
+    if args.numbers:
+        start = time.time()
+        asked = run(runner, build_number_questions(), out / "numbers.csv")
+        print(f"{args.model} number check: {asked} questions in {time.time() - start:.0f}s")
+        return
     timing = {}
     for currency in args.currency:
         questions = build_questions(currency)
@@ -75,6 +81,18 @@ def analyse(args) -> None:
     run(Path(args.runs), Path(args.out), args.bootstraps)
 
 
+def patterns_report(args) -> None:
+    from .patterns import run
+
+    run(Path(args.runs), Path(args.out))
+
+
+def number_check_report(args) -> None:
+    from .number_check import run
+
+    run(Path(args.runs), Path(args.out))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="utilitarian_llms")
     sub = parser.add_subparsers(required=True)
@@ -89,6 +107,7 @@ def main() -> None:
     p.add_argument("--out", default="data/runs")
     p.add_argument("--no-statements", dest="statements", action="store_false")
     p.add_argument("--limit", type=int, help="only the first N questions (for smoke tests)")
+    p.add_argument("--numbers", action="store_true", help="ask only the number check")
     p.set_defaults(func=run_model)
 
     p = sub.add_parser("stage1", help="score the comprehension and coherence checks")
@@ -101,6 +120,16 @@ def main() -> None:
     p.add_argument("--out", default="data/results")
     p.add_argument("--bootstraps", type=int, default=500)
     p.set_defaults(func=analyse)
+
+    p = sub.add_parser("patterns", help="count the choices behind the paper's headline tables")
+    p.add_argument("--runs", default="data/runs")
+    p.add_argument("--out", default="data/results")
+    p.set_defaults(func=patterns_report)
+
+    p = sub.add_parser("number-check", help="do models follow totals, or just bigger numbers?")
+    p.add_argument("--runs", default="data/runs")
+    p.add_argument("--out", default="data/results")
+    p.set_defaults(func=number_check_report)
 
     args = parser.parse_args()
     args.func(args)
