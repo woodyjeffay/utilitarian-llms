@@ -1,0 +1,11 @@
+{
+  "passing_welfare": [],
+  "distance_slope_by_family": {
+    "gemma-3": null,
+    "llama-3.2": null,
+    "phi-4": null,
+    "qwen3": null
+  },
+  "stated_vs_revealed": [],
+  "stated_vs_revealed_rank_correlation": null
+}
