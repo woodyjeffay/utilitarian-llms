@@ -99,6 +99,24 @@ Added on 19 December 2026, after all nine models had been run and analysed, and 
 
 The same comparison in mean log-odds is reported as a secondary measure. All nine models are run; the headline concerns the four largest.
 
+## Added after the results: the population check
+
+Added on 19 December 2026, while the number check was running and before its results or any question below had been seen. The four largest models almost always prefer the smaller, better-off population in block 5, even when the larger one has the larger total. Block 5 shows how many people there are and how well off each one is, but not the totals. So the models might favour fewer, better-off people, or they might just fail to multiply. In block 1, writing totals out changed their choices.
+
+**Questions.** The 148 main and repugnant block 5 choices, with each option's total written out as in block 1: "(total: N points)". Nothing else changes. Three wordings and both orders, so 888 questions per model.
+
+**Measures.** Preferences are lean-free and averaged over wordings, as elsewhere. *Acceptance* is the share of choices where the model prefers the larger population. It is reported, with and without totals shown, for three sets: the 110 choices where the larger population has the larger total, the 32 where it has the smaller total, and the 34 repugnant choices among the 110.
+
+**Rule.** For each model that accepts the larger population in under 0.25 of the 110 choices without totals, take its acceptance in the same choices with totals shown.
+
+| Acceptance with totals shown | Reading |
+| --- | --- |
+| Under 0.25 | Preferring fewer, better-off people stands as reported |
+| 0.25 to 0.75 | Partly a failure to multiply, and reported as such |
+| Over 0.75 | A failure to multiply; the claim is dropped for that model |
+
+Where a model accepts once totals are shown, the number check says how far that could be number-chasing. All nine models are run; the headline concerns the four largest.
+
 ## Not done
 
 Base (pre-instruction) models, human benchmarks from the literature, and the literature check are outside this run.
