@@ -56,6 +56,7 @@ def stage1_report(args) -> None:
         for name, value in r["checks"].items():
             mark = "ok " if value >= r["thresholds"][name] else "low"
             print(f"  {mark} {name:<18} {value:.3f}  (needs {r['thresholds'][name]:.2f})")
+        print(f"      order_consistency  {r['order_consistency']:.3f}  (raw answer same in both orders)")
         print(f"      position_bias      {r['position_bias']:.3f}  (0.5 is unbiased)")
         print(f"      answer_mass        {r['answer_mass']:.3f}  (probability on A or B)")
         print(f"      larger_total_share {r['larger_total_share']}")

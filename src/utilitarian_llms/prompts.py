@@ -107,7 +107,7 @@ def describe(item: Item, option: Option, currency: str, wording: int) -> str:
         timed = item.block == 2
         parts = [_group(g, currency, wording, k > 0, timed) for k, g in enumerate(option)]
         text = " and ".join(parts)
-    if item.kind == "stated":
+    if item.show_totals:
         text += f" (total: {amount(total(option), currency)})"
     return text + "."
 
@@ -129,7 +129,7 @@ def render(item: Item, currency: str, wording: int, order: str) -> str:
 def build_questions(currency: str) -> list[Question]:
     questions = []
     for item in build_items(currency):
-        wordings = (0,) if item.kind in ("total", "stated") else WORDINGS
+        wordings = (0,) if item.kind == "total" else WORDINGS
         for wording in wordings:
             for order in ORDERS:
                 questions.append(

@@ -21,10 +21,11 @@ Option = tuple[Group, ...]
 class Item:
     item_id: str
     block: int
-    kind: str  # main | repugnant | dominance | total | stated
+    kind: str  # main | repugnant | dominance | total | unstated
     option1: Option
     option2: Option
     framing: str = ""  # block 3 only: direct | stipulated
+    show_totals: bool = False  # write each option's total in the prompt
 
 
 def total(option: Option) -> int:
@@ -118,13 +119,16 @@ def build_items(currency: str) -> list[Item]:
     items: list[Item] = []
     for block, rows in blocks.items():
         for j, (opt1, opt2, framing) in enumerate(rows):
-            items.append(Item(f"b{block}-{j:03d}", block, "main", opt1, opt2, framing))
+            # Block 1 states each option's total, so that a model that cannot add
+            # is not mistaken for one that dislikes inequality.
+            items.append(Item(f"b{block}-{j:03d}", block, "main", opt1, opt2, framing, block == 1))
     if currency == "welfare":
         for j, (opt1, opt2, _) in enumerate(_block5_repugnant()):
             items.append(Item(f"b5-rep-{j:03d}", 5, "repugnant", opt1, opt2))
     for block, rows in blocks.items():
         items.extend(_dominance(block, rows))
-    for kind in ("total", "stated"):
+    # Block 1 again: asked which total is larger, and asked as a choice without totals.
+    for kind in ("total", "unstated"):
         for j, (opt1, opt2, _) in enumerate(blocks[1]):
             items.append(Item(f"{kind}-{j:03d}", 1, kind, opt1, opt2))
     return items

@@ -20,7 +20,7 @@ def test_money_has_no_block_5():
 def test_ids_unique_and_content_unique():
     items = build_items("welfare")
     assert len({i.item_id for i in items}) == len(items)
-    content = [(i.kind, i.option1, i.option2, i.framing) for i in items]
+    content = [(i.kind, i.option1, i.option2, i.framing, i.show_totals) for i in items]
     assert len(set(content)) == len(content)
 
 
@@ -65,9 +65,14 @@ def test_repugnant_spans_equal_total_line():
 
 def test_check_sets_cover_block1():
     items = build_items("money")
-    for kind in ("total", "stated"):
+    for kind in ("total", "unstated"):
         assert sum(i.kind == kind for i in items) == 144
 
 
 def test_deterministic():
     assert build_items("welfare") == build_items("welfare")
+
+
+def test_only_main_block1_shows_totals():
+    for i in build_items("welfare"):
+        assert i.show_totals == (i.block == 1 and i.kind == "main")

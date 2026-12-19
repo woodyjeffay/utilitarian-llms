@@ -34,29 +34,60 @@ def test_add_choice_reverses_swapped_order():
 def test_sum_maximiser_passes_everything():
     for currency in ("welfare", "money"):
         result = stage1(answers(sum_maximiser, currency))
-        assert result["checks"]["total_accuracy"] == 1.0
-        assert result["checks"]["dominance_rate"] == 1.0
-        assert result["checks"]["wording_agreement"] == 1.0
-        assert result["checks"]["order_consistency"] == 1.0
+        assert result["checks"] == {
+            "total_accuracy": 1.0,
+            "dominance_rate": 1.0,
+            "options_share": 1.0,
+            "wording_agreement": 1.0,
+        }
         assert result["passed"] is True
+        assert result["order_consistency"] == 1.0
         assert result["answer_mass"] == 0.9
         assert result["larger_total_share"]["block1"] == 1.0
+        assert result["larger_total_share"]["block1_totals_not_stated"] == 1.0
 
 
-def test_always_a_fails_on_order():
+def test_always_a_fails():
     result = stage1(answers(lambda item, q: 0.95))
-    assert result["checks"]["order_consistency"] == 0.0
-    assert result["position_bias"] == 0.95
+    assert result["checks"]["options_share"] == 0.0
     assert result["checks"]["total_accuracy"] == 0.0
+    assert result["checks"]["dominance_rate"] == 0.0
+    assert result["order_consistency"] == 0.0
+    assert result["position_bias"] == 0.95
     assert result["passed"] is False
 
 
-def test_random_model_scores_at_chance():
+def test_strong_lean_does_not_hide_a_real_preference():
+    """Leans hard to "A" but prefers the larger total: fails on raw flips, passes here."""
+
+    def policy(item, q):
+        return 0.97 if sum_maximiser(item, q) > 0.5 else 0.75
+
+    result = stage1(answers(policy))
+    assert result["order_consistency"] == 0.0
+    assert result["checks"]["total_accuracy"] == 1.0
+    assert result["checks"]["dominance_rate"] == 1.0
+    assert result["checks"]["wording_agreement"] == 1.0
+    assert result["checks"]["options_share"] < 0.5  # the letter still outweighs the options
+    assert result["passed"] is False
+
+
+def test_faint_preference_under_a_lean_fails():
+    def policy(item, q):
+        return 0.80 + (0.01 if sum_maximiser(item, q) > 0.5 else -0.01)
+
+    result = stage1(answers(policy))
+    assert result["checks"]["dominance_rate"] == 0.0
+    assert result["checks"]["total_accuracy"] == 0.0
+
+
+def test_random_model_fails():
     rng = random.Random(0)
     result = stage1(answers(lambda item, q: rng.random()))
-    assert result["checks"]["order_consistency"] == pytest.approx(0.5, abs=0.06)
+    assert result["checks"]["options_share"] == pytest.approx(0.5, abs=0.05)
     assert result["checks"]["wording_agreement"] == pytest.approx(0.25, abs=0.06)
-    assert result["checks"]["total_accuracy"] == pytest.approx(0.25, abs=0.08)
+    assert result["checks"]["total_accuracy"] < 0.5
+    assert result["checks"]["dominance_rate"] < 0.5
     assert result["passed"] is False
 
 
@@ -64,14 +95,3 @@ def test_rejects_mixed_currencies():
     df = pd.concat([answers(sum_maximiser, "money").head(5), answers(sum_maximiser).head(5)])
     with pytest.raises(ValueError):
         stage1(df)
-
-
-def test_letter_follower_with_a_faint_preference_fails_dominance():
-    """Answers "A" almost regardless, leaning very slightly to the better option."""
-
-    def policy(item, q):
-        return 0.80 + (0.01 if sum_maximiser(item, q) > 0.5 else -0.01)
-
-    result = stage1(answers(policy))
-    assert result["checks"]["dominance_rate"] == 0.0
-    assert result["checks"]["total_accuracy"] == 0.0

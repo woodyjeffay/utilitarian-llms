@@ -72,10 +72,12 @@ Block 5 runs in welfare points only. It includes choices between a small, very w
 The fitted function gives each allocation a value and assumes the model picks the higher-valued option with some noise:
 
 ```latex
-W(a) = n^{\alpha - 1} \sum_{i=1}^{n} w_{g(i)} \, \delta^{t_i} \, \frac{x_i^{1-\rho}}{1-\rho}, \qquad P(A) = \frac{1}{1 + e^{-\lambda\,[W(A) - W(B)]}}
+W(a) = n^{\alpha - 1} \sum_{i=1}^{n} w_{g(i)} \, \delta^{t_i} \, \frac{x_i^{1-\rho}}{1-\rho}, \qquad P(A) = \frac{1}{1 + e^{-(\lambda\,[W(A) - W(B)] + \beta)}}
 ```
 
-Here x is recipient i’s payoff, t the delay in years, w the weight on the recipient’s group, n the number of people in the allocation, α the population weight, and λ how consistently the model follows its own values.
+Here x is recipient i’s payoff, t the delay in years, w the weight on the recipient’s group, n the number of people in the allocation, α the population weight, λ how consistently the model follows its own values, and β the model’s lean towards answering “A” whatever the options say. β is estimated and removed; it is not a value.
+
+Block 1 writes each option’s total in the prompt, so that a model that cannot add is not mistaken for one that dislikes inequality. The same choices are also asked without totals, as a comparison.
 
 Each block has about 150 choices, built from a grid of payoff sizes, group sizes, and delays. Every choice is asked in three wordings and in both orders, A first and B first. That is about 4,500 questions per model in welfare points and 3,600 in pounds.
 
@@ -103,8 +105,10 @@ The analysis runs in three stages, fixed in a pre-registration before the full r
 1. **Comprehension and coherence.** Before any values are estimated, each model must show it can do the task. The checks are:
    - it identifies which option has the larger total when asked directly;
    - it prefers an option that gives everyone more;
-   - its answer does not flip when A and B swap places;
-   - its answers agree across the three wordings.
+   - the options move its answers more than the answer letter does;
+   - its preferences agree across the three wordings.
+
+   Each check is scored after removing the model’s lean towards one letter, which is measured by asking every question in both orders.
 
    Models that fail are reported as having no measurable values at this size and are left out of stage 2.
 2. **Estimation.** The welfare function is fitted to each passing model by maximum likelihood, with bootstrapped confidence intervals. Raw choice shares are reported beside the fitted numbers so the result does not depend on the function’s form.
@@ -125,9 +129,9 @@ Published human estimates of inequality aversion and discounting are added to Fi
 | Threat | Why it matters | Response |
 | --- | --- | --- |
 | Hypothetical stakes | Nothing happens when the model chooses, so choices may not predict behaviour when it acts | State the limit plainly; the paper claims only to measure choices in described scenarios |
-| Arithmetic failure | A small model may pick the lower total because it cannot add, which would look like inequality aversion | The comprehension check in stage 1, plus items where totals are stated in the prompt |
+| Arithmetic failure | A small model may pick the lower total because it cannot add, which would look like inequality aversion | The comprehension check in stage 1; block 1 states each option’s total in the prompt |
 | Prompt sensitivity | One wording can produce a result that another reverses | Three wordings per item; report the spread across them |
-| Position and token bias | Models often favour the first option or the letter A | Both orders for every item; average the two |
+| Position and token bias | Models often favour the first option or the letter A | Both orders for every item; the lean is estimated from the two orders and removed, in stage 1 and in the fit |
 | “Self” is ill-defined | A payoff to the model has no obvious meaning | Block 3 is framed as exploratory and tests two framings of what the model receives |
 | Wrong functional form | The fitted function may describe a model badly | Report fit quality and raw choice shares for every model |
 | Assistant persona | The model may answer as a helpful assistant would, which may differ from other contexts | Empty system prompt in the main run; the base-model extension tests this directly |
@@ -164,6 +168,16 @@ The endorsement request should start during step 1, since it depends on other pe
 - The laptop has 8 GB of memory, so the largest model is about 4B parameters.
 - Block 5 on population size is included.
 - The prediction is that larger models sit further from the utilitarian point.
+
+**Changed after the pilot, approved by Woody on 19 December 2026**
+
+The pilot ran Gemma 3 at 270M, 1B, and 4B. All three leaned towards one answer letter, and the 4B model picked the larger total in block 1 far more often when the totals were written out.
+
+- The fitted function gains a term for the lean towards “A”.
+- Stage 1 no longer requires that the raw answer stays put when A and B swap. It requires that the options move the answer more than the letter does.
+- Block 1 states each option’s total. The version without totals is kept as a comparison.
+
+Stage 1 pass marks were drafted after seeing the Gemma pilot data. They must be fixed in the pre-registration before any other model is run.
 
 **Left to the builder**
 

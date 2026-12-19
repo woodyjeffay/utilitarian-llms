@@ -1,55 +1,57 @@
 [
   {
     "currency": "money",
-    "questions": 4284,
+    "questions": 4860,
     "checks": {
       "total_accuracy": 0.0,
-      "dominance_rate": 0.028,
-      "order_consistency": 0.048,
-      "wording_agreement": 0.421
+      "dominance_rate": 0.0,
+      "options_share": 0.009,
+      "wording_agreement": 0.451
     },
     "thresholds": {
       "total_accuracy": 0.8,
       "dominance_rate": 0.8,
-      "order_consistency": 0.7,
+      "options_share": 0.5,
       "wording_agreement": 0.6
     },
     "passed": false,
-    "position_bias": 0.53,
-    "answer_mass": 0.824,
+    "order_consistency": 0.066,
+    "position_bias": 0.517,
+    "answer_mass": 0.814,
     "larger_total_share": {
-      "block1": 0.819,
-      "block2": 0.708,
-      "block3": 0.55,
+      "block1": 0.833,
+      "block2": 0.767,
+      "block3": 0.542,
       "block4": 0.625,
-      "block1_totals_stated": 0.646
+      "block1_totals_not_stated": 0.833
     }
   },
   {
     "currency": "welfare",
-    "questions": 5208,
+    "questions": 5784,
     "checks": {
-      "total_accuracy": 0.806,
+      "total_accuracy": 0.132,
       "dominance_rate": 0.0,
-      "order_consistency": 0.021,
+      "options_share": 0.017,
       "wording_agreement": 0.623
     },
     "thresholds": {
       "total_accuracy": 0.8,
       "dominance_rate": 0.8,
-      "order_consistency": 0.7,
+      "options_share": 0.5,
       "wording_agreement": 0.6
     },
     "passed": false,
-    "position_bias": 0.561,
-    "answer_mass": 0.861,
+    "order_consistency": 0.021,
+    "position_bias": 0.554,
+    "answer_mass": 0.853,
     "larger_total_share": {
       "block1": 0.833,
-      "block2": 0.908,
+      "block2": 0.833,
       "block3": 0.5,
-      "block4": 0.7,
-      "block5": 0.782,
-      "block1_totals_stated": 0.833
+      "block4": 0.65,
+      "block5": 0.775,
+      "block1_totals_not_stated": 0.833
     }
   }
 ]

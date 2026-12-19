@@ -158,3 +158,10 @@ Each task follows test first, then code, then commit.
 - An interrupted run: the runner resumes from the CSV (tested).
 - Rounded payoffs that collapse two grid points into the same item: the unique-content test in `test_items.py` catches it.
 - Large numbers in block 5 written without separators: prompts use thousands separators (tested).
+
+## Changes after the pilot
+
+Approved by Woody on 19 December 2026; recorded in `docs/specs.md`.
+
+- Block 1 main items state each option's total (`Item.show_totals`). The version without totals is the `unstated` set, in three wordings and both orders. The earlier `stated` set is gone. Questions per model: 5,784 in welfare points and 4,860 in pounds.
+- Stage 1 separates preference from letter lean using the two orders (see the docstring in `stage1.py`). `order_consistency` is still reported but is no longer a check; `options_share` replaces it, with a provisional pass mark of 0.50. Total accuracy and dominance need a lean-free probability of at least 0.60 for the right option.
