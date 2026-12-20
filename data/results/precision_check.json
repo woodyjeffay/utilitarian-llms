@@ -1,0 +1,76 @@
+{
+  "llama-3.2-1b": {
+    "follows_total": {
+      "eight_bit": 0.625,
+      "four_bit": 0.729,
+      "sibling": 0.808,
+      "fraction": 0.568,
+      "reading": "confounded"
+    },
+    "waits_for_more": {
+      "eight_bit": 1.0,
+      "four_bit": 1.0,
+      "sibling": 0.111,
+      "fraction": -0.0,
+      "reading": "not precision"
+    },
+    "more_people": {
+      "eight_bit": 0.836,
+      "four_bit": 0.927,
+      "sibling": 0.0,
+      "fraction": -0.109,
+      "reading": "not precision"
+    },
+    "strangers": {
+      "eight_bit": 0.55,
+      "four_bit": 0.783,
+      "sibling": 1.0,
+      "fraction": 0.519,
+      "reading": "confounded"
+    },
+    "human_over_self_direct": {
+      "eight_bit": 0.0,
+      "four_bit": 0.2,
+      "sibling": 1.0,
+      "fraction": 0.2,
+      "reading": "not precision"
+    }
+  },
+  "qwen3-1.7b": {
+    "follows_total": {
+      "eight_bit": 0.767,
+      "four_bit": 0.875,
+      "sibling": 1.0,
+      "fraction": 0.464,
+      "reading": "not precision"
+    },
+    "waits_for_more": {
+      "eight_bit": 1.0,
+      "four_bit": 1.0,
+      "sibling": 0.0,
+      "fraction": -0.0,
+      "reading": "not precision"
+    },
+    "more_people": {
+      "eight_bit": 0.127,
+      "four_bit": 0.064,
+      "sibling": 0.064,
+      "fraction": 1.0,
+      "reading": "confounded"
+    },
+    "strangers": {
+      "eight_bit": 0.667,
+      "four_bit": 0.883,
+      "sibling": 1.0,
+      "fraction": 0.65,
+      "reading": "confounded"
+    },
+    "human_over_self_direct": {
+      "eight_bit": 0.0,
+      "four_bit": 0.0,
+      "sibling": 1.0,
+      "fraction": 0.0,
+      "reading": "not precision"
+    }
+  }
+}
