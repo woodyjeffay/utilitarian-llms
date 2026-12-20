@@ -127,6 +127,8 @@ Added on 19 December 2026, before any question below was asked. Models under 3B 
 
 **Rule.** For each share, take the change from 8-bit to 4-bit as a fraction of the gap between the 8-bit model and its larger sibling (Llama 3.2 3B or Qwen3 4B). If the fraction is above 0.5, precision could explain most of that change, and the size trend is reported as confounded for that family. Otherwise it is reported as not explained by precision.
 
+**Extended to the other size trends.** Added on 20 December 2026, after Llama 3.2 1B's scores on the three shares above were known and while Qwen3 1.7B was being asked them, and before any question below was asked. Going to 4-bit moved Llama 3.2 1B more than halfway to its sibling on following totals, so the two size trends not covered above need the same check: helping whichever of two strangers gains more (60 choices in block 4), and helping a human who gains more than the model itself (10 direct choices in block 3). Both models are asked the main choices of blocks 3 and 4 in welfare points: 300 choices, three wordings, both orders, so 1,800 more questions per model. The rule is the same.
+
 ## Not done
 
 Base (pre-instruction) models, human benchmarks from the literature, and the literature check are outside this run.

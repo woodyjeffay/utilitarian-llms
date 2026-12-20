@@ -1,6 +1,6 @@
 """Could 4-bit files, and not size, explain how the larger models differ from the smaller?
 
-Two small models are converted from 8-bit to 4-bit and asked blocks 1, 2 and 5 again.
+Two small models are converted from 8-bit to 4-bit and asked the main questions again.
 The questions, the measures and the rule were fixed in docs/analysis-plan.md first.
 """
 
@@ -15,8 +15,9 @@ from .patterns import patterns
 from .prompts import Question, build_questions
 
 SIBLING = {"llama-3.2-1b": "llama-3.2-3b", "qwen3-1.7b": "qwen3-4b"}
-BLOCKS = (1, 2, 5)
+BLOCKS = (1, 2, 3, 4, 5)
 KINDS = ("main", "repugnant")
+SHARES = ("follows_total", "waits_for_more", "more_people", "strangers", "human_over_self_direct")
 CONFOUNDED = 0.5
 
 
@@ -32,7 +33,7 @@ def scores(df: pd.DataFrame) -> dict:
 def compare(eight: dict, four: dict, sibling: dict) -> dict:
     """How far going to 4-bit moves each share towards the larger sibling's."""
     out = {}
-    for name in ("follows_total", "waits_for_more", "more_people"):
+    for name in SHARES:
         e, f, s = (
             r[name] if name == "follows_total" else r[name]["count"] / r[name]["n"] for r in (eight, four, sibling)
         )
