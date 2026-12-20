@@ -68,13 +68,15 @@ def _tests(item: Item) -> dict[str, int]:
     return out
 
 
-def patterns(df: pd.DataFrame, blocks: tuple[int, ...] = (1, 2, 3, 4, 5)) -> dict:
+def patterns(
+    df: pd.DataFrame, blocks: tuple[int, ...] = (1, 2, 3, 4, 5), kinds: tuple[str, ...] = KINDS
+) -> dict:
     currency = df["currency"].iloc[0]
-    pref = split(add_choice(df), KINDS)["pref"].unstack("wording")
+    pref = split(add_choice(df), kinds)["pref"].unstack("wording")
     picks = pd.concat([pref.mean(axis=1), pref], axis=1) > 0  # first column: averaged over wordings
     counts: dict[str, list] = {}
     for item in build_items(currency):
-        if item.kind not in KINDS or item.block not in blocks:
+        if item.kind not in kinds or item.block not in blocks:
             continue
         chose_1 = picks.loc[item.item_id].to_numpy()
         for name, option in _tests(item).items():

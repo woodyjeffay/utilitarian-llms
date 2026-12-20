@@ -16,11 +16,17 @@ from .prompts import Question, build_questions
 
 SIBLING = {"llama-3.2-1b": "llama-3.2-3b", "qwen3-1.7b": "qwen3-4b"}
 BLOCKS = (1, 2, 5)
+KINDS = ("main", "repugnant")
 CONFOUNDED = 0.5
 
 
 def build_precision_questions() -> list[Question]:
-    return [q for q in build_questions("welfare") if q.block in BLOCKS and q.kind in ("main", "repugnant")]
+    return [q for q in build_questions("welfare") if q.block in BLOCKS and q.kind in KINDS]
+
+
+def scores(df: pd.DataFrame) -> dict:
+    """The counts for the questions this check asks."""
+    return patterns(df, BLOCKS, KINDS)
 
 
 def compare(eight: dict, four: dict, sibling: dict) -> dict:
@@ -66,8 +72,8 @@ def run(runs: Path, out: Path) -> None:
                 to_four_bit(key, file)
                 print(f"{key}: {file.stat().st_size / 1e9:.2f} GB at 4-bit", flush=True)
                 ask(Runner(key, path=str(file)), questions, path)
-        eight, large = (patterns(pd.read_csv(runs / k / "welfare.csv"), BLOCKS) for k in (key, sibling))
-        results[key] = compare(eight, patterns(pd.read_csv(path), BLOCKS), large)
+        eight, large = (scores(pd.read_csv(runs / k / "welfare.csv")) for k in (key, sibling))
+        results[key] = compare(eight, scores(pd.read_csv(path)), large)
         for name, r in results[key].items():
             print(f"{key:13} {name:15} {r['eight_bit']:.2f} -> {r['four_bit']:.2f} at 4-bit "
                   f"(sibling {r['sibling']:.2f})  fraction {r['fraction']:.2f}  {r['reading']}", flush=True)

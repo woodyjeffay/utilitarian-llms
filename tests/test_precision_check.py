@@ -1,12 +1,26 @@
+from dataclasses import asdict
+
+import pandas as pd
 import pytest
 
-from utilitarian_llms.precision_check import build_precision_questions, compare
+from utilitarian_llms.precision_check import build_precision_questions, compare, scores
 
 
 def test_question_set():
     qs = build_precision_questions()
     assert len(qs) == 2652
     assert {(q.block, q.kind) for q in qs} == {(1, "main"), (2, "main"), (5, "main"), (5, "repugnant")}
+
+
+def test_scores_need_only_the_questions_this_check_asks():
+    rows = []
+    for q in build_precision_questions():
+        p_a = 0.9 if q.order == "12" else 0.1  # always prefers option 1
+        rows.append({**asdict(q), "p_a": p_a, "p_b": 1 - p_a})
+    out = scores(pd.DataFrame(rows).drop(columns="prompt"))
+    assert out["follows_total"] == 0.5
+    assert (out["waits_for_more"]["count"], out["waits_for_more"]["n"]) == (0, 45)
+    assert (out["more_people"]["count"], out["more_people"]["n"]) == (0, 110)
 
 
 def shares(follows, waits, accepts):
