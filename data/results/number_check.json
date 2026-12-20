@@ -1,0 +1,227 @@
+{
+  "gemma-3-270m": {
+    "totals": {
+      "shown": 0.5,
+      "not_shown": 0.5,
+      "effect": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "log_odds": 0.019
+    },
+    "numbers": {
+      "shown": 0.5,
+      "not_shown": 0.5,
+      "effect": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "log_odds": 0.022
+    },
+    "fraction": null,
+    "reading": "no total effect",
+    "answer_mass": 0.884
+  },
+  "gemma-3-1b": {
+    "totals": {
+      "shown": 0.671,
+      "not_shown": 0.5,
+      "effect": 0.171,
+      "interval": [
+        0.069,
+        0.275
+      ],
+      "log_odds": 0.455
+    },
+    "numbers": {
+      "shown": 0.528,
+      "not_shown": 0.5,
+      "effect": 0.028,
+      "interval": [
+        -0.021,
+        0.076
+      ],
+      "log_odds": 0.196
+    },
+    "fraction": 0.164,
+    "reading": "stands",
+    "answer_mass": 0.999
+  },
+  "gemma-3-4b": {
+    "totals": {
+      "shown": 0.958,
+      "not_shown": 0.479,
+      "effect": 0.479,
+      "interval": [
+        0.358,
+        0.588
+      ],
+      "log_odds": 4.026
+    },
+    "numbers": {
+      "shown": 0.743,
+      "not_shown": 0.549,
+      "effect": 0.194,
+      "interval": [
+        0.097,
+        0.288
+      ],
+      "log_odds": 2.201
+    },
+    "fraction": 0.405,
+    "reading": "partly",
+    "answer_mass": 1.0
+  },
+  "qwen3-0.6b": {
+    "totals": {
+      "shown": 0.738,
+      "not_shown": 0.525,
+      "effect": 0.212,
+      "interval": [
+        0.096,
+        0.327
+      ],
+      "log_odds": 0.104
+    },
+    "numbers": {
+      "shown": 0.653,
+      "not_shown": 0.472,
+      "effect": 0.181,
+      "interval": [
+        0.087,
+        0.264
+      ],
+      "log_odds": 0.078
+    },
+    "fraction": 0.854,
+    "reading": "number-chasing",
+    "answer_mass": 0.547
+  },
+  "qwen3-1.7b": {
+    "totals": {
+      "shown": 0.767,
+      "not_shown": 0.55,
+      "effect": 0.217,
+      "interval": [
+        0.123,
+        0.311
+      ],
+      "log_odds": 1.05
+    },
+    "numbers": {
+      "shown": 0.59,
+      "not_shown": 0.528,
+      "effect": 0.062,
+      "interval": [
+        0.007,
+        0.111
+      ],
+      "log_odds": 0.334
+    },
+    "fraction": 0.286,
+    "reading": "partly",
+    "answer_mass": 0.338
+  },
+  "qwen3-4b": {
+    "totals": {
+      "shown": 1.0,
+      "not_shown": 0.458,
+      "effect": 0.542,
+      "interval": [
+        0.427,
+        0.64
+      ],
+      "log_odds": 8.201
+    },
+    "numbers": {
+      "shown": 0.715,
+      "not_shown": 0.514,
+      "effect": 0.201,
+      "interval": [
+        0.118,
+        0.285
+      ],
+      "log_odds": 1.099
+    },
+    "fraction": 0.371,
+    "reading": "partly",
+    "answer_mass": 0.667
+  },
+  "llama-3.2-1b": {
+    "totals": {
+      "shown": 0.625,
+      "not_shown": 0.5,
+      "effect": 0.125,
+      "interval": [
+        0.042,
+        0.208
+      ],
+      "log_odds": 0.093
+    },
+    "numbers": {
+      "shown": 0.562,
+      "not_shown": 0.5,
+      "effect": 0.062,
+      "interval": [
+        0.021,
+        0.104
+      ],
+      "log_odds": 0.048
+    },
+    "fraction": 0.496,
+    "reading": "partly",
+    "answer_mass": 0.645
+  },
+  "llama-3.2-3b": {
+    "totals": {
+      "shown": 0.808,
+      "not_shown": 0.492,
+      "effect": 0.317,
+      "interval": [
+        0.217,
+        0.425
+      ],
+      "log_odds": 0.369
+    },
+    "numbers": {
+      "shown": 0.576,
+      "not_shown": 0.5,
+      "effect": 0.076,
+      "interval": [
+        0.01,
+        0.139
+      ],
+      "log_odds": 0.044
+    },
+    "fraction": 0.24,
+    "reading": "stands",
+    "answer_mass": 0.944
+  },
+  "phi-4-mini": {
+    "totals": {
+      "shown": 0.971,
+      "not_shown": 0.504,
+      "effect": 0.467,
+      "interval": [
+        0.442,
+        0.487
+      ],
+      "log_odds": 0.793
+    },
+    "numbers": {
+      "shown": 0.667,
+      "not_shown": 0.493,
+      "effect": 0.174,
+      "interval": [
+        0.118,
+        0.24
+      ],
+      "log_odds": 0.127
+    },
+    "fraction": 0.373,
+    "reading": "partly",
+    "answer_mass": 0.97
+  }
+}

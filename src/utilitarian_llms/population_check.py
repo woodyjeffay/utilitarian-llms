@@ -16,10 +16,10 @@ from .stage1 import add_choice, split
 REFUSES, ACCEPTS = 0.25, 0.75
 
 
-def _accepts(df: pd.DataFrame, kinds: tuple[str, ...]) -> pd.Series:
-    """True where the model prefers the larger population, lean-free and averaged over wordings."""
-    pref = split(add_choice(df), kinds)["pref"].groupby("item_id").mean()
-    return pref.rename(lambda item_id: item_id.removeprefix("totalled-")) < 0
+def _accepts(df: pd.DataFrame, kinds: tuple[str, ...]) -> pd.DataFrame:
+    """True where the model prefers the larger population, lean-free: averaged over wordings, then in each."""
+    pref = split(add_choice(df), kinds)["pref"].unstack("wording")
+    return pd.concat([pref.mean(axis=1).rename("all"), pref], axis=1).rename(lambda i: i.removeprefix("totalled-")) < 0
 
 
 def population_check(welfare: pd.DataFrame, totalled: pd.DataFrame) -> dict:
@@ -33,7 +33,12 @@ def population_check(welfare: pd.DataFrame, totalled: pd.DataFrame) -> dict:
         "repugnant": [k for k, g in gain.items() if g > 0 and k.startswith("b5-rep")],
     }
     out = {
-        name: {"n": len(ids), "not_shown": int(not_shown[ids].sum()), "shown": int(shown[ids].sum())}
+        name: {
+            "n": len(ids),
+            "not_shown": int(not_shown.loc[ids, "all"].sum()),
+            "shown": int(shown.loc[ids, "all"].sum()),
+            "by_wording": [int(v) for v in shown.loc[ids].drop(columns="all").sum()],
+        }
         for name, ids in sets.items()
     }
     main = out["larger_total"]

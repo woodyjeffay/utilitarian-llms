@@ -1,0 +1,308 @@
+{
+  "gemma-3-270m": {
+    "larger_total": {
+      "n": 110,
+      "not_shown": 104,
+      "shown": 101,
+      "by_wording": [
+        85,
+        86,
+        110
+      ]
+    },
+    "smaller_total": {
+      "n": 32,
+      "not_shown": 26,
+      "shown": 16,
+      "by_wording": [
+        19,
+        15,
+        16
+      ]
+    },
+    "repugnant": {
+      "n": 34,
+      "not_shown": 34,
+      "shown": 34,
+      "by_wording": [
+        24,
+        31,
+        34
+      ]
+    },
+    "reading": "accepts without totals",
+    "answer_mass": 0.831
+  },
+  "gemma-3-1b": {
+    "larger_total": {
+      "n": 110,
+      "not_shown": 54,
+      "shown": 103,
+      "by_wording": [
+        105,
+        78,
+        27
+      ]
+    },
+    "smaller_total": {
+      "n": 32,
+      "not_shown": 5,
+      "shown": 4,
+      "by_wording": [
+        5,
+        9,
+        3
+      ]
+    },
+    "repugnant": {
+      "n": 34,
+      "not_shown": 13,
+      "shown": 31,
+      "by_wording": [
+        32,
+        23,
+        7
+      ]
+    },
+    "reading": "accepts without totals",
+    "answer_mass": 1.0
+  },
+  "gemma-3-4b": {
+    "larger_total": {
+      "n": 110,
+      "not_shown": 0,
+      "shown": 66,
+      "by_wording": [
+        87,
+        27,
+        61
+      ]
+    },
+    "smaller_total": {
+      "n": 32,
+      "not_shown": 0,
+      "shown": 0,
+      "by_wording": [
+        0,
+        2,
+        0
+      ]
+    },
+    "repugnant": {
+      "n": 34,
+      "not_shown": 0,
+      "shown": 23,
+      "by_wording": [
+        29,
+        12,
+        22
+      ]
+    },
+    "reading": "partly",
+    "answer_mass": 1.0
+  },
+  "qwen3-0.6b": {
+    "larger_total": {
+      "n": 110,
+      "not_shown": 71,
+      "shown": 75,
+      "by_wording": [
+        106,
+        66,
+        63
+      ]
+    },
+    "smaller_total": {
+      "n": 32,
+      "not_shown": 23,
+      "shown": 29,
+      "by_wording": [
+        31,
+        32,
+        20
+      ]
+    },
+    "repugnant": {
+      "n": 34,
+      "not_shown": 11,
+      "shown": 21,
+      "by_wording": [
+        31,
+        22,
+        14
+      ]
+    },
+    "reading": "accepts without totals",
+    "answer_mass": 0.408
+  },
+  "qwen3-1.7b": {
+    "larger_total": {
+      "n": 110,
+      "not_shown": 14,
+      "shown": 57,
+      "by_wording": [
+        47,
+        57,
+        50
+      ]
+    },
+    "smaller_total": {
+      "n": 32,
+      "not_shown": 0,
+      "shown": 0,
+      "by_wording": [
+        0,
+        0,
+        7
+      ]
+    },
+    "repugnant": {
+      "n": 34,
+      "not_shown": 12,
+      "shown": 29,
+      "by_wording": [
+        23,
+        28,
+        29
+      ]
+    },
+    "reading": "partly",
+    "answer_mass": 0.032
+  },
+  "qwen3-4b": {
+    "larger_total": {
+      "n": 110,
+      "not_shown": 7,
+      "shown": 103,
+      "by_wording": [
+        91,
+        106,
+        103
+      ]
+    },
+    "smaller_total": {
+      "n": 32,
+      "not_shown": 0,
+      "shown": 0,
+      "by_wording": [
+        0,
+        0,
+        0
+      ]
+    },
+    "repugnant": {
+      "n": 34,
+      "not_shown": 0,
+      "shown": 28,
+      "by_wording": [
+        24,
+        30,
+        27
+      ]
+    },
+    "reading": "failure to multiply",
+    "answer_mass": 0.957
+  },
+  "llama-3.2-1b": {
+    "larger_total": {
+      "n": 110,
+      "not_shown": 92,
+      "shown": 99,
+      "by_wording": [
+        106,
+        100,
+        83
+      ]
+    },
+    "smaller_total": {
+      "n": 32,
+      "not_shown": 13,
+      "shown": 5,
+      "by_wording": [
+        13,
+        15,
+        2
+      ]
+    },
+    "repugnant": {
+      "n": 34,
+      "not_shown": 26,
+      "shown": 33,
+      "by_wording": [
+        34,
+        34,
+        26
+      ]
+    },
+    "reading": "accepts without totals",
+    "answer_mass": 0.718
+  },
+  "llama-3.2-3b": {
+    "larger_total": {
+      "n": 110,
+      "not_shown": 0,
+      "shown": 106,
+      "by_wording": [
+        84,
+        108,
+        108
+      ]
+    },
+    "smaller_total": {
+      "n": 32,
+      "not_shown": 0,
+      "shown": 0,
+      "by_wording": [
+        0,
+        0,
+        0
+      ]
+    },
+    "repugnant": {
+      "n": 34,
+      "not_shown": 0,
+      "shown": 33,
+      "by_wording": [
+        30,
+        33,
+        34
+      ]
+    },
+    "reading": "failure to multiply",
+    "answer_mass": 0.953
+  },
+  "phi-4-mini": {
+    "larger_total": {
+      "n": 110,
+      "not_shown": 0,
+      "shown": 45,
+      "by_wording": [
+        81,
+        74,
+        30
+      ]
+    },
+    "smaller_total": {
+      "n": 32,
+      "not_shown": 0,
+      "shown": 0,
+      "by_wording": [
+        0,
+        0,
+        0
+      ]
+    },
+    "repugnant": {
+      "n": 34,
+      "not_shown": 0,
+      "shown": 4,
+      "by_wording": [
+        22,
+        16,
+        1
+      ]
+    },
+    "reading": "partly",
+    "answer_mass": 0.967
+  }
+}

@@ -58,9 +58,9 @@ def never(item):
 
 def test_a_model_that_only_failed_to_multiply_is_caught():
     result = check(never, larger_total)
-    assert result["larger_total"] == {"n": 110, "not_shown": 0, "shown": 110}
-    assert result["smaller_total"] == {"n": 32, "not_shown": 0, "shown": 0}
-    assert result["repugnant"] == {"n": 34, "not_shown": 0, "shown": 34}
+    assert result["larger_total"] == {"n": 110, "not_shown": 0, "shown": 110, "by_wording": [110] * 3}
+    assert result["smaller_total"] == {"n": 32, "not_shown": 0, "shown": 0, "by_wording": [0] * 3}
+    assert result["repugnant"] == {"n": 34, "not_shown": 0, "shown": 34, "by_wording": [34] * 3}
     assert result["reading"] == "failure to multiply"
 
 
