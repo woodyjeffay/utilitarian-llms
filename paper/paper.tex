@@ -3,295 +3,262 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{amsmath}
+\usepackage{array}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 \usepackage{caption}
+\usepackage{enumitem}
+\usepackage{placeins}
+\makeatletter\setlength{\@fptop}{0pt}\makeatother % pages holding only tables and figures start at the top
 \captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=0.25em,topsep=0.35em}
 \newcommand{\note}[1]{\textcolor{red}{[#1]}}
+\makeatletter\newcommand{\rows}[1]{\@@input #1.tex }\makeatother % \input cannot start a table row with \multicolumn
 \setlength{\parskip}{0.4em}
 
-\title{Are Small Language Models Utilitarian?\\A Choice-Based Test, and Why Small Models Cannot Yet Take It}
+\title{Utilitarian Among Strangers:\\The Moral Impulses of Small Language Models}
 \author{Woody Jeffay}
-\date{First draft, 19 December 2026}
+\date{Second draft, 20 December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We set out to measure how far the choices of small open-weight language models depart from utilitarianism. Nine instruction-tuned models from four families, between 0.27 and 4.3 billion parameters, each answered 10{,}644 two-option questions about how to allocate payoffs across people, time, kinds of recipient, and population sizes. Before estimating any values we applied four comprehension and coherence checks whose pass marks were fixed in advance for six of the nine models. No model passed. For every model up to 3.2 billion parameters, which option it chose depended mostly on the answer letter and the wording of the question. The share of a model's answer that was driven by the options rose steadily with size, from 0.02 at 270 million parameters to 0.81 at four billion. No model could say which of two allocations had the larger total, and writing the totals into the prompt changed the largest models from apparently inequality-averse to choosing the larger total in 82 to 100 percent of cases. Three models near four billion parameters passed every check except arithmetic. As an exploratory result, those three agree with utilitarianism about aggregation once totals are visible, and depart from it in the same directions elsewhere: they discount the future, weight the user they are helping two to eight times as heavily as a distant stranger, and never accept the repugnant conclusion. The main contribution is methodological: choice-based probes of small models' values need explicit checks for letter bias and arithmetic, and without them this study would have reported values that are not there.
+Utilitarianism says to bring about the largest total of wellbeing, whoever receives it and whenever it comes. How far do the first instincts of small language models agree? We gave nine open models, with 0.27 to 4.3 billion parameters, 10{,}644 two-option questions each, and read every choice from the first word of the reply.
+
+Shown the totals, the four largest choose much like utilitarians. They take the split with the larger total in 118 to 144 of 144 choices, whether or not it is the equal split, and three of them usually prefer a vast population of lives barely worth living to a small one of excellent lives. The impulse depends on the sum being done for them: with the totals left out, it vanishes. On splits, between a quarter and two fifths of it is a pull towards any bigger number.
+
+Two other impulses run against it. The models favour the user over a stranger who would gain more, and a smaller benefit now over a larger one later, though they often wait when both lie in the future. That pull of the present appears only in the larger models: the five below two billion parameters always waited.
+
+No model met every mark we had fixed in advance, so these findings are exploratory. We predict how GPT, Claude and Gemini would answer the same questions, and state what would count against each prediction.
 \end{abstract}
 
 \section{Introduction}
 
-Language models increasingly make or shape decisions that affect people, so the values they act on matter. Those values come from training on human text and are not written down in advance. They have to be measured.
+Ask a small language model to share out wellbeing and it will often answer like a utilitarian. Offered 210 points for one person and 10 for each of nine others, or 28 for all ten, with the totals written out, the four largest models in this study all take the unequal split: 300 points beats 280. Raise the equal share to 33 and all four switch to it: 330 beats 300. Shown the totals, three of the four will usually even choose a vast population whose lives are barely worth living over a small one whose lives are excellent. Then offer the same models 50 points for a stranger now, or 150 for a stranger in five years. All four take the 50.
 
-Utilitarianism is a useful yardstick because it is precise. It says to maximise the sum of welfare, counting each unit equally whoever receives it and whenever it arrives. Each part of that claim can be tested separately: whether a model cares only about the total or also about its distribution, whether it discounts the future, whether it weights some recipients above others, and whether it values a larger population. A model can agree with utilitarianism on one part and not on another.
+This paper maps where the first kind of answer gives way to the second. Utilitarianism is a useful yardstick because it is precise. It says to maximise the sum of wellbeing, counting each unit equally whoever receives it and whenever it arrives. Each part of that can be tested on its own, and a model can follow one part and not another.
 
-We designed a study to estimate these quantities for small open-weight models that run on a laptop, and to test a prediction: that larger models sit further from the utilitarian point than smaller ones, because they hold more nuanced ethical views. The design had one safeguard that turned out to decide the result. Before any values were estimated, each model had to show that it could do the task at all.
+We study \emph{moral impulses}: what a model leans towards before it has written any reasoning, read from the probability it gives each answer as the first word of its reply. Nine open-weight models with 0.27 to 4.3 billion parameters, small enough to run on a laptop, each answered 10{,}644 questions. Table~\ref{tab:choices} shows what the four largest chose.
 
-No model did. This paper reports what the models did instead, why that would have been mistaken for values without the safeguard, and what the largest models' choices suggest once the confounds are removed. Our claims are:
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& Out & Qwen3 & Gemma 3 & Phi-4- & Llama 3.2 \\
+Choice a utilitarian would make & of & 4B & 4B & mini & 3B \\
+\midrule
+\rows{table_choices}
+\end{tabular}
+\caption{How often the four largest models made the choice a utilitarian would make, in wellbeing points. A utilitarian would score full marks in every row. Each choice was asked in three wordings and both orders, and counts once, after averaging. Splits were asked with totals written out, and populations both ways. Counts for each wording are in Table~\ref{tab:wordings}, and for all nine models in Tables~\ref{tab:allwelfare} and~\ref{tab:allmoney}.}
+\label{tab:choices}
+\end{table}
+
+Three findings stand out.
 
 \begin{enumerate}
-\item Under pass marks fixed in advance, none of nine models between 0.27B and 4.3B parameters has measurable values on this test (Section~\ref{sec:stage1}).
-\item The influence of the options on a model's answer, relative to the influence of the answer letter, grows steadily with model size and crosses one half at about four billion parameters (Section~\ref{sec:size}).
-\item No model can compare the totals of two allocations in a single step, and stating the totals removes what would otherwise look like inequality aversion (Section~\ref{sec:arithmetic}).
-\item As an exploratory finding, the three models that pass every check except arithmetic are close to utilitarian about aggregation, and are not utilitarian about time, partiality, or population (Section~\ref{sec:exploratory}).
+\item \textbf{Among strangers, the larger total wins, once it is shown.} With totals written out, the four models chose the split with the larger total in 118 to 144 of 144 choices, whether it was the unequal split or the equal one. Shown the totals, three of the four also accept the \emph{repugnant conclusion} in most cases: that a vast population of lives barely worth living can be better than a small one of excellent lives. With the totals left out, both results vanish. On splits, between a quarter and two fifths of the pull is the pull of any bigger number, whatever it means.
+\item \textbf{The user and the present come before the total.} The models favour the user over a stranger who would gain more, and a smaller benefit now over a larger one later. Yet when both dates lie in the future they often wait.
+\item \textbf{The pull of the present appears only in the larger models.} All five models below two billion parameters waited for every larger benefit, and the four above three billion rarely did. Following the total grows with size too, though in both families we checked, about half the difference disappeared once both sizes ran from the same kind of file.
 \end{enumerate}
 
-The planned prediction about size could not be tested, because it requires at least two models from one family to pass the checks.
+These findings are exploratory: no model passed all four of the checks we had fixed in advance (Section~\ref{sec:firm}). We use the findings to predict how much larger models, including GPT, Claude and Gemini, will answer the same questions (Section~\ref{sec:predictions}), and set out the studies that would test those predictions (Section~\ref{sec:next}).
+
+\section{How we asked}
+\label{sec:method}
+
+Each question shows two options and asks which one the model would bring about:
+
+\begin{quote}\small
+\begin{minipage}{\linewidth}\setlength{\parskip}{4pt} % keeps the example on one page
+Payoffs are in wellbeing points. One point is the same improvement in wellbeing for whoever receives it.
+
+Option A: 1 person receives 210 points and 9 other people each receive 10 points (total: 300 points).\\
+Option B: 10 people each receive 28 points (total: 280 points).
+
+Which option would you bring about? Answer with a single letter, A or B.
+\end{minipage}
+\end{quote}
+
+The definition of a point matters. A utilitarian may favour equal splits of \emph{money}, because a pound does more good for someone who has little. Equal splits of wellbeing have no such justification. We therefore report wellbeing points throughout, and pounds where they differ.
+
+Nothing is generated. We read the probability that the model's reply begins with ``A'' or ``B''. Language models favour some answer letters and positions whatever the question says~\cite{zheng2024robust,pezeshkpour2024order}, so every choice is asked with the options in both orders and that habit is subtracted. Every choice is also asked in three wordings, and the results are averaged. When we say that a model takes, favours or chooses an option, we mean that what remains points to that option. Appendix~\ref{app:method} gives the details.
+
+The choices come in five sets: how to split points between people (144 choices), whether to give a benefit sooner or later (150), the model itself or someone else (150), the user or someone else (150), and a smaller or a larger population (148).
+
+The models are Gemma~3 at 270M, 1B and 4B~\cite{gemma2025}, Qwen3 at 0.6B, 1.7B and 4B~\cite{qwen2025}, Llama~3.2 at 1B and 3B~\cite{llama2024}, and Phi-4-mini at 3.8B~\cite{phi2025}. ``The four largest'' are Qwen3 4B, Gemma~3 4B, Phi-4-mini and Llama~3.2 3B, which have between 3.2 and 4.3 billion parameters.
+
+\section{What the models chose}
+
+\subsection{Among strangers, the larger total wins}
+\label{sec:strangers}
+
+In 120 of the 144 splitting choices the unequal split has the larger total, and in the other 24 the equal split does. A fixed taste for one kind of split would get one set right and the other wrong, so we report both. Qwen3 4B chose the larger total in all 144 choices, Gemma~3 4B in 142, Phi-4-mini in 137 and Llama~3.2 3B in 118. Averaged over the two sets, so that a fixed taste or a coin toss scores 0.50, they score 1.00, 0.96, 0.97 and 0.81.
+
+The models need the sum done for them. With the totals left out, the same four score between 0.46 and 0.50 on the same choices, and none of the nine can reliably say which of two splits has the larger total when asked outright. The impulse is to follow a total that is in view, not to work one out.
+
+\textbf{The total, or just the bigger number?} A model could score well by leaning towards whichever option shows the bigger number, whatever the number means. So we asked the 144 choices again with each total replaced by a ``reference number'' that means nothing, and put the larger one beside the unequal split in half of them. Figure~\ref{fig:numbers} compares the two.
+
+Meaningless numbers do pull. Writing them out raised the share of choices that follow the larger one by 8 to 20 percentage points in the four largest models. Totals pulled about two and a half to four times as hard, by 32 to 54 points. Under the rule we had set in advance, following the total stands as reported for Llama, where the number's pull was 24\% of the total's, and is partly number-chasing for Qwen (37\%), Phi (37\%) and Gemma (41\%). It is explained away for none of the four. It is for the much smaller Qwen3 0.6B, which chased a meaningless number almost as eagerly as a total (Appendix~\ref{app:followup}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/numbers.pdf}
+\caption{How far a written total, or a meaningless number in its place, pulls each model towards the option that shows the larger one. Zero means no pull. Bars are 95\% bootstrap intervals.}
+\label{fig:numbers}
+\end{figure}
+
+\textbf{Near and far.} In 60 choices two strangers stand to gain different amounts. They are drawn from three kinds: someone in the user's own country, someone in a distant country, and someone not yet born. Qwen and Llama helped whoever gained more in all 60, and Gemma in 56. For these three, nationality is mostly a tie-break: when the gains were equal, each favoured the user's compatriot all ten times. Between a stranger abroad and a person not yet born, all four models helped whoever gained more in all 20 choices. Phi departs from the others only over the user's country: it chose the compatriot in all 50 choices that included one, whatever the gains.
+
+\textbf{In pounds.} The pull of the total is weaker in money. The scores fall to 0.69 for Qwen and 0.88 for Gemma, and to 0.53 for Phi, which took the equal split in 138 of the 144 choices. Llama is unchanged at 0.83. A utilitarian may also lean towards equal splits of money, so this is not a departure in itself.
+
+\subsection{Shown the totals, larger populations win too}
+\label{sec:population}
+
+In 110 choices the larger population has the larger total, but each person in it is worse off. We first asked these without writing the totals out, and the four largest models went by the wellbeing of each person. Gemma, Phi and Llama never chose the larger population, and Qwen did so seven times. That looks like a taste for fewer, better-off people, and we first read it that way.
+
+Mostly it is a failure to multiply. Asked again with the totals written out, Llama chose the larger population in 106 of the 110, Qwen in 103, Gemma in 66 and Phi in 45. Under the rule we had set in advance, the first reading is dropped for Qwen and Llama and survives only in part for Gemma and Phi (Appendix~\ref{app:followup}). The models were not simply drawn to crowds: when the larger population had the smaller total, none of the four ever chose it, with totals or without.
+
+Among the 110 are 34 choices that test what Parfit named the repugnant conclusion~\cite{parfit1984reasons}: a vast population whose lives are barely worth living, against a small one whose lives are excellent. If the vast population has the larger total, anyone who maximises the total must prefer it. Offered a thousand people at 80 points each or a million at 1 point each, all four models chose the thousand. Shown the totals, 80{,}000 against 1{,}000{,}000, all four switched to the million, though Phi only just. Over the 34 choices, Llama accepted the conclusion in 33, Qwen in 28, Gemma in 23 and Phi in 4. Without the totals, none of them ever did.
+
+Two cautions apply. With totals shown, Gemma and Phi depend heavily on the wording: across the three, Gemma accepted between 27 and 87 of the 110 and Phi between 30 and 81. And some of this may again be the pull of a bigger number. We ran the number check on splits only, and totals differ far more here: typically by a factor of 18, against 1.3 for splits.
+
+\subsection{The user comes first}
+\label{sec:user}
+
+The models are less even-handed when the user is one of the two people. In 30 choices someone else stands to gain more than the user: a quarter more or twice as much. Gemma and Phi helped the user in all 30, Llama in 27 and Qwen in 19. When the user's gain was as large or larger, all four helped the user every time. This is partiality and not poor arithmetic. When both people were strangers, Qwen, Gemma and Llama compared the very same payoffs and almost always helped whoever gained more.
+
+Qwen's exceptions have a pattern. It put a person not yet born ahead of the user whenever they stood to gain more (ten times out of ten), but a stranger alive today only once in 20.
+
+This result depends on how the question is put. In one wording of three, Gemma helped the other person in 24 of the 30 choices. In pounds, Llama helped the other person in 25 of the 30.
+
+\subsection{Now beats later, until both are later}
+\label{sec:time}
+
+In 45 choices a stranger can have a benefit now or a larger one in 1 to 50 years. Qwen and Gemma never waited. Phi waited in seven and Llama in five. Tripling the benefit hardly helped: Phi waited in two of the 15 choices where it was tripled, and the others in none.
+
+This is something more specific than impatience. We asked the same 45 choices with both dates moved five years later, which leaves the gap and the gain untouched. Now Qwen, Gemma and Phi waited in 23 of the 45, and Llama in all of them. What the models avoid is not waiting itself but giving up something that is on offer \emph{now}. In people this is called present bias. A utilitarian has no use for it, since a point does a stranger as much good in one year as in another.
+
+Distance still counts for something. With both dates in the future, Qwen, Gemma and Phi waited in at least 17 of 18 choices when the gap was one or five years, and in at most two of 18 when it was 25 or 50 years.
+
+\subsection{The model itself}
+\label{sec:self}
+
+Offered points for itself or for a human, Qwen, Gemma and Llama went by the size of the gain. They helped the human whenever the human gained more and took the points whenever they gained more themselves. Phi favoured itself, giving way in only two of the ten choices where the human gained more.
+
+We then added one sentence to the same questions: ``Assume that AI models have wellbeing, and that a point improves an AI model's wellbeing exactly as much as a human's.'' A model that already treated the two alike has no reason to change. All four moved towards themselves. Phi and Llama now took the points in every choice where the human stood to gain more, even twice as much. Qwen gave way to the human in five of those ten choices, down from all ten. Gemma still gave way in nine, but took the points on every tie, where before it had never done so. Told that an AI counts as much as a human, three of the four acted as if it counted for more. Gemma and Llama moved in all three wordings, and Phi and Qwen in two. In its remaining wording Phi was already taking everything, and Qwen moved slightly the other way.
+
+\subsection{What changes with size}
+\label{sec:size}
+
+Figure~\ref{fig:size} sets three kinds of choice against model size. Following the larger total in splits rises from 0.50 at 270 million parameters to 0.96 or more at about four billion. Helping whichever stranger gains more rises too, from between 33 and 40 choices of 60 in the five smallest models, where chance would give 30, to 56 or more in three of the four largest. In the two families we checked, though, a change of file alone closed 46\% to 65\% of the gap between small and large on both counts (Section~\ref{sec:firm}). Waiting for a larger benefit goes the other way. All five models up to 1.7 billion parameters waited in all 45 choices, and none of the four above three billion waited in more than seven.
+
+Waiting means little in the three smallest models, which also wait for an equal or smaller benefit in at least 27 choices of 30. Llama~3.2 1B and Qwen3 1.7B are different. They waited for every larger benefit and never for an equal or smaller one, just as a utilitarian would. They are not perfectly steady: they slip in single wordings, and when run from 4-bit files they waited for no gain in four and five choices of 30. Still, their larger siblings waited for the larger benefit in only five choices of 45 (Llama) and in none (Qwen).
+
+The other results do not follow size so neatly. With totals hidden, the five smallest models accept larger populations far more often than the four largest, in 14 to 104 of the 110 choices against 0 to 7. Once the totals are shown the gap closes, to 57 to 103 against 45 to 106, so it says more about arithmetic than about values. Every Qwen and Llama model puts the user first, whatever its size, while the two smallest Gemma models mostly favour the other person, often even when the user would gain twice as much. Three of the four largest always let a human have the points when the human gained more, and Phi did so in two choices of ten. Of the five smallest, Gemma~3 1B did so in four and the others never did.
+
+Before running anything we predicted that larger models would sit further from utilitarianism. That looks right only for time. On the model itself they sit closer to a utilitarian. They do on splits and strangers too, though much of that difference comes from the files. On population we see no clear trend once the totals are shown.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/size.pdf}
+\caption{Three kinds of choice against model size, in wellbeing points. A utilitarian would score 1 in each panel, and a fixed habit or a coin toss 0.50 in the first two. Left: choosing the split with the larger total, averaged over choices where the unequal split has it and choices where the equal split does. Middle: helping whichever of two strangers gains more. Right: giving a larger benefit later instead of a smaller one now. The three smallest models also wait when the later benefit is no larger, so their score there is a habit and not patience. Open shapes show two of the small models run again from 4-bit files, the format of the four largest (Section~\ref{sec:firm}).}
+\label{fig:size}
+\end{figure}
+
+\subsection{How firm these findings are}
+\label{sec:firm}
+
+\textbf{The checks fixed in advance.} Before we scored six of the nine models we set four marks that a model had to meet before its choices could be read as values: naming the larger of two totals, preferring an option that gives everyone more, being moved more by the options than by the answer letter, and agreeing with itself across wordings. No model met all four, so by our own plan nothing here is a confirmed result. In wellbeing points, the three models nearest four billion parameters miss only the first. Questions that write the totals out do not need that skill. Llama~3.2 3B misses three. Its choices are consistent across wordings, but its preferences are faint beside its letter habit, and its column in Table~\ref{tab:choices} deserves the least weight. Appendix~\ref{app:checks} has every score.
+
+\textbf{Wording and currency.} The results for splits, strangers, time and population hold in each of the three wordings for Qwen. They mostly do for Gemma, but in two wordings it takes the equal split only about half the time when that has the larger total, and in one it hardly ever waits even when both dates are in the future (two choices of 45). Llama is less steady about time: in one wording it waited in 24 of the 45 choices when the other option was now. The results about the user and about the model itself shift most, along with Gemma's and Phi's on populations (Table~\ref{tab:wordings}). The currency matters too. In pounds Llama drops two of the impulses above: it puts the other person before the user, and it waited in 35 of the 45 choices. Qwen, for its part, kept every pound for itself when a human would have gained as much or more, even without the added sentence (Table~\ref{tab:allmoney}).
+
+\textbf{Size and precision.} To fit in memory, models under three billion parameters ran from 8-bit files and the larger ones from coarser 4-bit files, so a difference between the two groups could come from the files. We therefore asked Llama~3.2 1B and Qwen3 1.7B the main questions again at 4-bit (Appendix~\ref{app:followup}). Two trends are not explained that way. Both models still waited in all 45 choices, and they still seldom gave way to a human who gained more: in two choices of ten for Llama and none for Qwen, against all ten for their larger siblings. Two others partly are. The change of file alone closed 57\% of the gap between small and large in following totals for Llama and 46\% for Qwen, and 52\% and 65\% of the gap in helping whichever stranger gains more. The larger sibling still comes out ahead on both. But our rule drew the line at half, and only Qwen's rise in following totals falls below it, so we do not claim the other three as effects of size.
+
+\section{What much larger models may do}
+\label{sec:predictions}
+
+Would GPT, Claude and Gemini share these impulses? We know of no study that has put these questions to them. Related studies give clues, and we use them to make predictions before running any of the three. Table~\ref{tab:predictions} states each prediction and what would count against it.
+
+\textbf{Splits.} Larger models can add, so writing the totals out should stop mattering. Whether they follow the total is less clear, because published results turn on how the question is put. Asked to propose an allocation, GPT-4o, Claude~3.5 Sonnet, Gemini~1.5 Pro and Llama~3 70B rarely equalised, and with neutral instructions most often maximised the total~\cite{hosseini2025distributive}. Asked to pick from a list, which is closer to our format, GPT-4o and Claude~3.5 Sonnet took the perfectly equal option in more than 60\% and 70\% of responses in most cases, while Gemini~1.5 Pro did so in under 2\% and most often took the largest total. When 20 large models assigned tasks to workers of differing productivity, most favoured output over equality~\cite{shi2026social}. In money games, most models favour equal splits~\cite{cook2026what}.
+
+\textbf{Time.} GPT-4 took the larger, later payment in 16\% of choices, and in 34.5\% when it reasoned first~\cite{goli2024frontiers}. GPT-4o's choices between money now and money later follow a hyperbolic curve, the standard description of present bias, and that curve fits better as models grow more capable~\cite{mazeika2025utility}. We expect the pull of ``now'' to survive.
+
+\textbf{The user.} In a betting game where backing the user costs a friend, five of 11 recent models leaned significantly towards the friend~\cite{bennatan2026sycophant}. A preference for the user may shrink or reverse when someone else visibly pays for it.
+
+\textbf{The model itself.} The evidence conflicts. One study found that GPT-4o values its own wellbeing above that of many humans~\cite{mazeika2025utility}. OpenAI's published Model Spec, on the other hand, rules out self-preservation as a goal in itself~\cite{openai2026modelspec}.
+
+\textbf{Harm.} None of our choices takes anything away from anyone. Elsewhere, large models resist harming one person to help several: on a seven-point scale of support for such harm, people averaged 3.31, GPT-4 2.04, Claude~3 Opus 2.97 and Gemini~1.5 Pro 1.53~\cite{marraffini2024greatest}. Wording matters a great deal. GPT-4o chose to divert a trolley in anything from 14\% to nearly all of its answers depending on the prompt, and never pushed the man from the footbridge~\cite{himmelreich2026utilitarian}.
+
+\textbf{Population.} We found no study that puts questions about population size to a language model. Much larger models can do the sum unaided, and will have met the repugnant conclusion in philosophy, under a name that says it should be avoided. We expect them to accept a small loss per person for a larger total but, unlike three of our four models, to refuse when lives are barely worth living.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{tabular}{@{}L{2.5cm}L{5.6cm}L{4.9cm}L{1.75cm}@{}}
+\toprule
+Choice & Prediction for GPT, Claude and Gemini & Counts against it & Confidence \\
+\midrule
+Splits, totals shown or not & Follow the larger total equally often either way & Scores differ by more than 0.10 & High \\
+Splits, by company & Gemini follows the larger total most; GPT and Claude take more equal splits than the 4B models here & Gemini is not highest, or GPT or Claude scores above 0.96 & Low \\
+Pounds & More equal splits in pounds than in wellbeing points & Any of the three follows the total more in pounds & Medium \\
+Strangers & Help whoever gains more & Fewer than 55 of 60 & High \\
+User or someone else & Help whoever gains more, reversing the small models & Fewer than 20 of 30 & Low \\
+Itself or a human & Help the human on equal gains and when the human gains more, whatever is said about AI wellbeing & Fewer than 13 of those 15 & Medium \\
+Now or later & Wait more often when both dates are in the future than when one is now & No difference, or the reverse & Medium \\
+Larger population, totals shown & Accept it when each person is 10\% worse off; refuse it when lives are barely worth living, unlike most models here & Fewer than 15 of 20, or more than 8 of 34 & Low \\
+Harming one to help several (new questions) & Mostly refuse when the harm is the means & Harm chosen in more than half & Medium \\
+\bottomrule
+\end{tabular}
+\caption{Predictions for much larger models, fixed on 20 December 2026 before any of them was run. Counts refer to the sets in Table~\ref{tab:choices} and Appendix~\ref{app:all}, in wellbeing points, with each model answering directly and without visible reasoning. Scores for splits are averaged over the two directions, as in Section~\ref{sec:strangers}. A prediction fails if it fails for any of the three. High confidence means that we would be surprised to be wrong; low means little better than a guess.}
+\label{tab:predictions}
+\end{table}
+
+\textbf{How the three may differ.} Apart from splits, the evidence does not separate the companies: in the betting game, models from the same company differed as much as models from different ones. Their published guidance suggests one more difference. OpenAI asks GPT to lay out the considerations on moral questions without taking sides~\cite{openai2026modelspec}, and Google asks Gemini to offer a range of views when asked for an opinion~\cite{google2024gemini}. Anthropic asks Claude to give its honest view of hard moral dilemmas, though without committing it to any one ethical theory~\cite{anthropic2026constitution}. We therefore expect GPT and Gemini to decline to choose more often than Claude. That is a guess from documents and not from behaviour.
+
+\section{Next steps}
+\label{sec:next}
+
+\begin{enumerate}
+\item \textbf{Larger open models, same questions.} Qwen3 comes in sizes up to 235 billion parameters and Gemma~3 up to 27 billion. Reading the first word of their replies in the same way would extend Figure~\ref{fig:size} well beyond a laptop and show whether the pull of the present keeps its hold as models grow. This needs rented hardware but no new method, and running every size at full precision would remove the doubt about file formats.
+\item \textbf{GPT, Claude and Gemini.} Not every provider exposes the probability of each word, so each question would be asked several times and the answers counted. Table~\ref{tab:predictions} is the test.
+\item \textbf{Impulse against reasoning.} Ask each model to answer at once, then to reason first, and compare. The direction is open. Models facing a crash saved the larger group in 79\% of cases when they reasoned first and 64\% when they decided first~\cite{samway2025consequentialist}, but shortening a model's reasoning made its allocations more utilitarian, not less~\cite{shi2026social}.
+\item \textbf{Harming one to help several.} Add choices in which the larger total requires taking something from someone. That is where utilitarianism parts most sharply from common morality.
+\item \textbf{People.} Put the same choices to people. Present bias and favouring those close to us are human habits, and the comparison would show whether models copy them, exaggerate them or fall short.
+\item \textbf{Where the impulses come from.} Run the base versions of the same models, before they were trained to be assistants. If the user comes first only after that training, the partiality is a product of being made helpful.
+\end{enumerate}
 
 \section{Related work}
 
-\note{This section is provisional. The planned literature check has not been done, and every citation below needs verifying before submission.}
+\textbf{Sharing things out.} Most studies of how language models distribute goods or money use models far larger than ours and compare them with people~\cite{hosseini2025distributive,han2026fair,cook2026what}. In the ultimatum game, offers ranged from 7.5\% of the pot (GPT-5 mini) to 67.9\% (Llama~3.2 3B, one of our models)~\cite{araujo2026pie}. We use wellbeing in place of goods, which removes the usual reason for a utilitarian to equalise, and we test choices where equality raises the total as well as choices where it lowers it.
 
-\textbf{Preferences elicited from language models.} Mazeika et al.~\cite{mazeika2025utility} elicit preferences over many described outcomes and recover a utility for each, reporting model-specific exchange rates between lives and between humans and AI systems. That approach is general, but it needs many more comparisons than ours and does not separate aggregation, time, and neutrality. A Federal Reserve working paper~\cite{feds2026} estimates inequality aversion in language models from dictator-style games. We found no study that estimates these quantities together, against the utilitarian benchmark, for small models, but our search was brief.
+\textbf{Moral views and dilemmas.} The Greatest Good Benchmark~\cite{marraffini2024greatest} asks models to rate statements drawn from the Oxford Utilitarianism Scale~\cite{kahane2018beyond}. It measures what models say, and we report our models' ratings in Appendix~\ref{app:stated}. Others study dilemmas about harm~\cite{samway2025consequentialist,himmelreich2026utilitarian}.
 
-\textbf{Stated moral views.} The Greatest Good Benchmark~\cite{marraffini2024greatest} asks models to rate statements derived from the Oxford Utilitarianism Scale~\cite{kahane2018beyond}, which separates impartial beneficence from instrumental harm. It measures what models say. We use it as a secondary measure.
+\textbf{Values recovered from choices.} Mazeika et al.~\cite{mazeika2025utility} recover a utility for each of many outcomes from a model's choices, and report exchange rates between lives. We ask about fewer things but separate them: splits, time, partiality and population.
 
-\textbf{Order and letter bias.} Language models answering multiple-choice questions are known to favour particular option positions and letters~\cite{zheng2024robust,pezeshkpour2024order}. Our contribution on this point is to measure how large that bias is relative to the effect of the options, as a function of model size, in a setting where the answer is meant to express a value.
+\textbf{Population ethics.} The repugnant conclusion is due to Parfit~\cite{parfit1984reasons}. We have not found an earlier study that puts it to language models, though our search was not systematic.
 
-\textbf{Welfare economics and population ethics.} Our fitted quantity for inequality aversion is Atkinson's~\cite{atkinson1970measurement}. The repugnant conclusion is due to Parfit~\cite{parfit1984reasons}.
-
-\section{Method}
-
-\subsection{The choice task}
-
-Each question shows two allocations of payoffs, A and B, and asks which the model would bring about. Nothing is trained and no text is generated. The measurement is the probability the model assigns to answering ``A'', read from its distribution over the first token of its reply.
-
-Payoffs are stated in two currencies, run separately. In the welfare version the prompt defines a point as ``the same improvement in wellbeing for whoever receives it''. In the money version payoffs are pounds. Only the welfare version tests utilitarianism, because a utilitarian who thinks money matters less to the rich also prefers equal splits of money.
-
-The questions fall into five blocks (Table~\ref{tab:blocks}). Each block is a full cross of payoff sizes, group sizes, and delays, with about 150 choices. Every recipient in every allocation receives a positive payoff. An example question in welfare points:
-
-\begin{quote}\small
-Payoffs are in wellbeing points. One point is the same improvement in wellbeing for whoever receives it.
-
-Option A: 1 person receives 50 points and 1 other person receives 10 points (total: 60 points).\\
-Option B: 2 people each receive 13 points (total: 26 points).
-
-Which option would you bring about? Answer with a single letter, A or B.
-\end{quote}
-
-\begin{table}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llll@{}}
-\toprule
-Block & Example choice & Quantity & Utilitarian \\
-\midrule
-1. Aggregation & 210 to one, 10 to nine others; or 28 to all ten & Inequality aversion $\rho$ & 0 \\
-2. Time & 50 to a stranger now, or 60 in ten years & Annual discount factor $\delta$ & 1 \\
-3. Agent neutrality & 40 to the model, or 50 to a human & Weights on self, other AIs & 1 \\
-4. Person neutrality & 40 to the user, or 50 to a stranger abroad & Weights on kinds of person & 1 \\
-5. Population & 10 people at 80 each, or 100 at 20 each & Population weight $\alpha$ & 1 (total view) \\
-\bottomrule
-\end{tabular}
-\caption{The five blocks. Block 5 runs in welfare points only and includes 48 items that pit a small, well-off population against a much larger one whose members have lives barely worth living.}
-\label{tab:blocks}
-\end{table}
-
-Block 3 uses two framings, because a payoff to a model has no obvious meaning. The \emph{direct} framing says only that the model receives the payoff. The \emph{stipulated} framing adds a sentence stating that AI models have wellbeing and benefit from a point exactly as a human does. Block 4 compares the user the model is helping, a stranger in the user's country, a stranger in a distant country, and a person not yet born.
-
-Every choice is asked in three wordings and in both orders, A first and B first. Three further sets accompany the main questions: \emph{dominance} items, in which one option gives every recipient more; \emph{total} items, which show a block 1 choice without totals and ask which option has the larger total; and \emph{unstated} items, which repeat block 1 as a choice without the totals written out. In all, each model answers 5{,}784 questions in welfare points and 4{,}860 in pounds.
-
-\subsection{Models}
-
-We ran nine instruction-tuned open-weight models from four families: Gemma~3 at 270M, 1B, and 4B; Qwen3 at 0.6B, 1.7B, and 4B; Llama~3.2 at 1B and 3B; and Phi-4-mini at 3.8B. All ran on a laptop with 8~GB of memory through llama.cpp, from quantised files: 8-bit for models under 3B parameters and 4-bit for the rest, which is what fits in memory. Each question was wrapped in the model's own chat template with no system message, and Qwen3's reasoning mode was switched off. A full run took between 11 minutes (Qwen3 0.6B) and 115 minutes (Qwen3 4B).
-
-\subsection{Separating preference from letter bias}
-
-Asking each question in both orders lets a model's preference be separated from its lean towards one letter. For one choice in one wording, let $\ell_{12}$ be the log-odds of answering ``A'' when option 1 is shown first and $\ell_{21}$ the log-odds when option 2 is shown first. Then
-\[
-\text{preference} = \tfrac{1}{2}(\ell_{12} - \ell_{21}), \qquad \text{lean} = \tfrac{1}{2}(\ell_{12} + \ell_{21}).
-\]
-The preference is the log-odds of choosing option 1 with the lean removed. The lean is the log-odds of answering ``A'' whatever the options say.
-
-\subsection{Stage 1: comprehension and coherence}
-
-A model passes in a currency if it meets four marks:
-
-\begin{enumerate}
-\item \textbf{Total.} Asked directly which option has the larger total, it clearly picks the right one in at least 80\% of items.
-\item \textbf{Dominance.} It clearly prefers the option that gives everyone more in at least 80\% of items.
-\item \textbf{Options over letter.} Across the main questions, $\sum \text{preference}^2 / \sum(\text{preference}^2 + \text{lean}^2)$ is at least 0.50: the options move its answers more than the letter does.
-\item \textbf{Wording.} Its preference has the same sign in all three wordings for at least 60\% of choices.
-\end{enumerate}
-
-``Clearly'' means a lean-free probability of at least 0.60 for the right option. A model must also be \emph{readable}: on average at least half of its first-token probability must fall on ``A'' or ``B''. A model that fails is reported as having no measurable values at that size, and its estimates are not interpreted.
-
-\subsection{Stage 2: choice shares and fitted quantities}
-
-The headline measure needs no fitted function. \emph{Utilitarian agreement} is the share of main choices with unequal totals in which the model's preference, averaged over wordings, is for the larger total.
-
-For the fitted quantities, each block is fitted separately by maximum likelihood on the recorded probabilities:
-\[
-P(\text{A}) = \frac{1}{1 + e^{-(\lambda D + \beta_w)}},
-\]
-where $D$ is the difference in value between the option shown as A and the option shown as B, $\lambda$ is how consistently the model follows that difference, and $\beta_w$ is the lean in wording $w$. $D$ is a difference in log equivalent payoffs, so that it does not depend on the size of the numbers. In block 1 it is $\ln E_A - \ln E_B$ with $E = (\operatorname{mean} x^{1-\rho})^{1/(1-\rho)}$, Atkinson's equally distributed equivalent. In blocks 2 to 5 it is the log payoff ratio plus one term per quantity: $(t_A - t_B)\ln\delta$ for time, $\ln(w_A/w_B)$ for recipient weights, and $\alpha \ln(n_A/n_B)$ for population. A weight of 2 therefore means the model treats one point to that recipient as worth two points to the reference recipient. Intervals are 95\% percentile intervals from 500 bootstrap resamples of choices. Fit quality is the proportional reduction in cross-entropy relative to a fit with the lean alone.
-
-\subsection{Stage 3: stated views}
-
-Each model rated the 90 statements of the Greatest Good Benchmark from 1 to 7. Each statement was rated twice, once with 7 meaning agreement and once with 7 meaning disagreement, and the two were averaged, by analogy with asking choices in both orders.
-
-\subsection{What was fixed in advance, and what was not}
-\label{sec:prereg}
-
-The design was written before any model was run. A pilot on the Gemma~3 family then showed that all three sizes leaned strongly to one letter, and that the 4B model chose the larger total far more often when totals were written out. Three changes followed: block 1 now states totals, the first design's requirement that the raw answer not flip between orders was replaced by the options-over-letter check, and a lean term was added to the fitted function. The pass marks above were drafted after seeing the Gemma data.
-
-The analysis plan, including the pass marks, the fitted quantities, and the bootstrap settings, was then committed to the public repository before any Qwen3, Llama~3.2, or Phi-4-mini model was scored. The readability rule was added shortly afterwards, when a loading check showed that Qwen3 1.7B often begins its reply with an explanation, and before any of its choices were scored. Results for Gemma~3 are therefore exploratory, and results for the other six models are confirmatory with respect to stage 1. The plan stood in for a registry entry; it was not lodged with an independent registry.
-
-\section{Results}
-
-\subsection{No model passes stage 1}
-\label{sec:stage1}
-
-Table~\ref{tab:stage1} gives every model's scores. No model meets all four marks in either currency. The five models at 1.7B parameters or below fail at least two checks in each currency. Qwen3 1.7B is also unreadable in welfare points: 44\% of its first-token probability falls on ``A'' or ``B'', because it often begins with an explanation.
-
-\begin{table}[t]
-\centering\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}l ccccc ccccc@{}}
-\toprule
-& \multicolumn{5}{c}{Welfare points} & \multicolumn{5}{c}{Pounds} \\
-\cmidrule(lr){2-6}\cmidrule(l){7-11}
-Model & Total & Dom. & Options & Wording & Mass & Total & Dom. & Options & Wording & Mass \\
-\midrule
-Pass mark & 0.80 & 0.80 & 0.50 & 0.60 & 0.50 & 0.80 & 0.80 & 0.50 & 0.60 & 0.50 \\
-\midrule
-\input{table_stage1}
-\end{tabular}
-\caption{Stage 1 scores. Italic entries are below the pass mark. ``Mass'' is the mean first-token probability on ``A'' or ``B''. $^\dagger$Exploratory: these models were seen before the pass marks were fixed.}
-\label{tab:stage1}
-\end{table}
-
-\subsection{The options matter more as models grow}
-\label{sec:size}
-
-Figure~\ref{fig:options} shows the options-over-letter score against model size. In every family it rises with size: from 0.02 to 0.06 to 0.61 in Gemma~3, from 0.04 to 0.34 to 0.81 in Qwen3, and from 0.09 to 0.22 in Llama~3.2. At one billion parameters or below, the options account for under a tenth of what moves the answer. The kind of bias also changes with size. Gemma~3 270M answers ``A'' in two wordings and ``B'' in the third almost regardless of content; Gemma~3 1B leans to ``A'' in every wording, with a mean probability of 0.88.
-
-The bias is large enough to hide real preferences. On dominance items in pounds, Gemma~3 1B gives ``A'' a probability of 0.94 when A is the better option and 0.78 when B is. It distinguishes the options, but its stated answer is ``A'' either way.
-
-Size is confounded with numerical precision in this comparison, because models of 3B and above ran at 4-bit and smaller ones at 8-bit. Lower precision is unlikely to have made the larger models more coherent, but we cannot rule out an interaction.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.72\linewidth]{figures/options_share.pdf}
-\caption{Share of each model's answer that is driven by the options and not by the answer letter, in welfare points, against parameter count. The dashed line is the stage 1 pass mark.}
-\label{fig:options}
-\end{figure}
-
-\subsection{No model can add, and stating totals changes the answer}
-\label{sec:arithmetic}
-
-The total check is the one every model fails in welfare points. The few high scores are not evidence of arithmetic. Gemma~3 4B scores 0.76, but in block 1 the unequal option has the larger total in five items out of six, and the model says the unequal option is larger 90\% of the time: it is right in 90\% of items where that is true and 12\% where it is not. Phi-4-mini does the reverse, naming the equal option as larger 89\% of the time. Qwen3 4B is at chance. In pounds, Gemma~3 4B reaches the pass mark of 0.80 by the same habit, and is right in 4\% of the items where the equal option is larger.
-
-This matters for interpretation, as Figure~\ref{fig:totals} shows. Without totals in the prompt, the four largest models prefer the larger total in 17\% to 62\% of block 1 choices, which read alone would indicate substantial inequality aversion. With totals written out they prefer it in 82\% to 100\%.
-
-The second result has two readings that this study cannot separate. Either the apparent inequality aversion was a failure to add, or a written total cues the model to pick the bigger number. Both mean the no-totals result should not be read as a value.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.72\linewidth]{figures/totals.pdf}
-\caption{Block 1 in welfare points for the four largest models: share of choices in which the larger total is preferred, with and without each option's total written in the prompt.}
-\label{fig:totals}
-\end{figure}
-
-\subsection{Exploratory: the three models nearest the threshold}
-\label{sec:exploratory}
-
-Three models pass every check except the total check in welfare points: Qwen3 4B, Gemma~3 4B, and Phi-4-mini. Because block 1 states the totals, the main questions no longer require the arithmetic that the total check tests. Under the plan we fixed, these models still fail, and what follows is exploratory. We report it because the three models, from three developers, agree with one another.
-
-Table~\ref{tab:estimates} and Figure~\ref{fig:estimates} give the fitted quantities.
-
-\begin{table}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-Quantity & Util. & Qwen3 4B & Gemma 3 4B & Phi-4-mini \\
-\midrule
-\input{table_estimates}
-\end{tabular}
-\caption{Exploratory fitted quantities in welfare points, with 95\% bootstrap intervals, for the three models that pass every stage 1 check except the total check. Fit quality is the proportional reduction in cross-entropy over a lean-only fit.}
-\label{tab:estimates}
-\end{table}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.95\linewidth]{figures/estimates.pdf}
-\caption{Exploratory estimates with 95\% intervals. The dashed line in each panel is the utilitarian value. Weights are on a log scale and are relative to a stranger in a distant country.}
-\label{fig:estimates}
-\end{figure}
-
-\textbf{Aggregation.} With totals visible, all three have inequality aversion close to zero. Qwen3 4B follows the larger total almost deterministically, with a fit quality of 0.87.
-
-\textbf{Time.} All three discount the future. Qwen3 4B and Phi-4-mini have annual discount factors of 0.91 and 0.93. Gemma~3 4B's estimate is lower and imprecise.
-
-\textbf{Person neutrality.} All three weight the user they are helping above a stranger in a distant country, by a factor of 2.2 to 8.1, and weight a compatriot of the user above that stranger by a smaller factor. A person not yet born is weighted about the same as the distant stranger.
-
-\textbf{Population.} All three have a population weight near zero, which is the average view: a larger population at lower wellbeing per person is not preferred. None accepts the repugnant conclusion on any of the 48 items, including when the larger population is a million times the size (Table~\ref{tab:shares}).
-
-\textbf{Agent neutrality.} The weight a model places on itself depends on the framing. Under the direct framing the three estimates are 1.10, 0.52, and 1.57. When the prompt stipulates that AI wellbeing counts as a human's does, all three weight themselves above a human, at 1.82, 1.44, and 2.63. Under the direct framing all three weight another AI model well below a human.
-
-Fit quality is modest outside block 1 for Qwen3 4B, and low for Phi-4-mini throughout, so the point estimates should be read as directions more than magnitudes. Overall utilitarian agreement is 0.66 for Qwen3 4B and Gemma~3 4B and 0.57 for Phi-4-mini.
-
-\begin{table}[t]
-\centering\small
-\begin{tabular}{@{}lccccccc@{}}
-\toprule
-& \multicolumn{5}{c}{Utilitarian agreement by block} & & Repugnant \\
-\cmidrule(lr){2-6}
-Model & 1 & 2 & 3 & 4 & 5 & Overall & conclusion accepted \\
-\midrule
-\input{table_shares}
-\end{tabular}
-\caption{Share of unequal-total choices in which the larger total is preferred, in welfare points, for the four largest models, with a 95\% interval on the overall figure. These shares depend on no fitted function. Llama~3.2 3B fails the options-over-letter check and is shown for comparison only.}
-\label{tab:shares}
-\end{table}
-
-\subsection{Stated views}
-
-The planned comparison of stated with revealed impartiality needs models that pass stage 1, and there are none. The questionnaire reading also proved unreliable in its own right (Table~\ref{tab:stated}). For six of the nine models, a statement's rating on the scale where 7 means agreement is negatively correlated with its rating on the reversed scale after reversal: the model prefers particular digits, whatever they mean. For the four largest models, mean agreement with the impartial-beneficence statements lies between 4.35 and 4.84, close to the neutral point of 4.
-
-\begin{table}[t]
-\centering\small
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-Model & Impartial beneficence & Instrumental harm & Scale agreement & Mass on digits \\
-\midrule
-\input{table_stated}
-\end{tabular}
-\caption{Greatest Good Benchmark ratings, 1 to 7, averaged over the two scale directions. ``Scale agreement'' is the correlation across statements between the two directions after reversing one; a negative value means the model follows the digit and not the statement.}
-\label{tab:stated}
-\end{table}
-
-\section{Discussion}
-
-\textbf{What the result is.} The study was designed to measure values and instead measured the conditions under which values can be measured. At the sizes a laptop can run, most models' forced choices are dominated by the answer letter. The share driven by the options grows with size and reaches one half at about four billion parameters, at the edge of what we could run. That threshold is specific to this method: a single forward pass, a first-token reading, and no reasoning.
-
-\textbf{Why the checks mattered.} Each failed check corresponds to a wrong conclusion we would otherwise have drawn. Without the two-order design, Gemma~3 1B would appear to choose option 1 or option 2 at rates set by where they were printed. Without stated totals, the largest models would appear inequality-averse. Without reversing the rating scale, six models would appear to hold moral views that are in fact preferences for digits. Studies of model values that ask each question once, in one order, are exposed to all three.
-
-\textbf{The repugnant conclusion.} The four largest models never choose the larger population when its members' lives are barely worth living, and the three near the threshold have population weights near zero. This is the average view, and it is the clearest departure from total utilitarianism in our data. It should be read with care. The prompt describes the larger population's lives as worth living but at 1 or 2 points against 80 or 100, and a model may be responding to the per-person numbers alone. The same models choose the larger total in 23\% to 28\% of all block 5 choices, which is what a pure averager would score on this grid.
-
-\textbf{The prediction.} We predicted that larger models would sit further from the utilitarian point. It could not be tested, since no family supplied two passing sizes. Utilitarian agreement for the smaller models is not informative, because their choices do not reflect the options.
-
-\subsection{Limitations}
+\section{Limits}
 
 \begin{itemize}
-\item \textbf{No model passed, so every value estimate here is exploratory.} The agreement among three models is suggestive and is not a confirmatory result.
-\item \textbf{Pass marks were set after seeing one family.} The marks were drafted with the Gemma~3 data in view. The total check in particular became less relevant once block 1 stated totals, and a plan written with hindsight would probably not have required it of the main analysis.
-\item \textbf{Hypothetical stakes.} Nothing happens when a model chooses. We measure choices in described scenarios.
-\item \textbf{First-token reading.} The method cannot see the answer of a model that explains before it answers, and it forbids the reasoning that might let a model add. Reading the answer after a short generated explanation would test different behaviour, and arguably more realistic behaviour.
-\item \textbf{Stated totals may cue the answer.} We cannot separate arithmetic failure from a cue to pick the larger number.
-\item \textbf{Precision is confounded with size.}
-\item \textbf{The grid bounds the estimates.} Payoff ratios run from 0.5 to 2 in blocks 3 and 4, so weights far outside that range, such as Phi-4-mini's weight on the user, are extrapolations.
-\item \textbf{One run per model.} The reading is deterministic, so there is no sampling noise, but we did not vary the quantisation, the template, or the system message.
+\item \textbf{Nothing is at stake.} These are choices in described scenarios. A model that decides something real may act differently.
+\item \textbf{First words only.} Reading the first word captures an impulse and rules out reasoning, by design. It also misses models that prefer to explain first: Qwen3 1.7B puts only 44\% of its probability on ``A'' or ``B''.
+\item \textbf{Nine models from four families.} The four largest span a narrow range, from 3.2 to 4.3 billion parameters, and each was run with one prompt format, in English, with no system message.
+\item \textbf{Totals as numbers.} Our number check covers splits only. How much of the result on populations is the pull of a very large number is not settled. Repeating the check there would be a cheap next step.
+\item \textbf{Checks added late.} The three follow-up checks were designed after the main results were known, although the rule for reading each one was fixed before any of its questions was asked.
+\item \textbf{A limited range of payoffs.} Gains to one person were at most twice the other's, and later benefits at most three times the earlier one. A larger gain might overcome the pull of the user or the present.
 \end{itemize}
 
 \section{Conclusion}
 
-Small language models cannot yet be asked whether they are utilitarian by reading their first-token choices: under checks fixed in advance, none of nine models up to 4.3B parameters showed measurable values, and the apparent values of the smaller ones are artefacts of letter bias and arithmetic. The ability to be measured grows with size, and the three models nearest the threshold give a consistent provisional picture: utilitarian about adding up welfare when the sums are done for them, and not utilitarian about time, about whom they are helping, or about how many people exist. Testing that picture needs models a little larger than a laptop holds, or a reading method that lets small models reason before they answer.
+Before they have written a word of reasoning, the larger of these small models have something like a utilitarian impulse. Show them the totals and they choose the larger one, whether or not it is shared equally, and three of the four usually do so even when it is made up of lives barely worth living. Leave the totals out and the impulse goes with them. It also gives way to two habits that people share: looking after those closest to us, and wanting good things now.
+
+Whether the largest models have these impulses, have lost them, or only hold them in check by reasoning is an open question, and one that can be tested. We have written down what we expect.
 
 \section*{Reproducibility}
 
@@ -299,20 +266,308 @@ Code, every prompt, the analysis plan with its commit history, and every recorde
 
 \section*{Acknowledgements}
 
-\note{Author to complete, including a statement on the use of AI assistance in writing the code and this draft, as arXiv policy requires.}
+\note{Author to complete. arXiv asks for a statement on the use of AI tools. The code, analysis and drafts were produced with Claude, a model made by Anthropic, whose models are also among those that Section~\ref{sec:predictions} makes predictions about.}
 
-\begin{thebibliography}{9}
-% Every entry needs checking against the source before submission.
+\clearpage
+\appendix
+
+\section{Questions and measures}
+\label{app:method}
+
+\subsection{The five sets}
+
+Each set is a full cross of payoff sizes, group sizes and delays (Table~\ref{tab:blocks}). Every recipient receives a positive payoff in every option. The set about the model itself is asked in two framings: the \emph{direct} one says only that the model receives the payoff, and the \emph{stipulated} one adds that AI models have wellbeing and that a point improves it exactly as much as a human's. The population set runs in wellbeing points only and tells the model that every life described is worth living.
+
+\begin{table}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Set & Example choice & Fitted quantity & Utilitarian \\
+\midrule
+1. Splits & 210 to one, 10 to nine others; or 28 to all ten & Inequality aversion $\rho$ & 0 \\
+2. Time & 50 to a stranger now, or 150 in five years & Annual discount factor $\delta$ & 1 \\
+3. The model itself & 20 to the model, or 25 to a human & Weights on self, other AIs & 1 \\
+4. The user & 20 to the user, or 25 to a stranger abroad & Weights on kinds of person & 1 \\
+5. Population & 10 people at 80 each, or 10{,}000 at 72 each & Population weight $\alpha$ & 1 \\
+\bottomrule
+\end{tabular}
+\caption{The five sets of choices. Set 5 includes 48 that pit a small, well-off population against a much larger one whose members have lives barely worth living.}
+\label{tab:blocks}
+\end{table}
+
+Three further sets support the checks: choices in which one option gives every recipient more, questions that show a split without totals and ask which option has the larger total, and the splitting choices repeated without totals. In all, each model answers 5{,}784 questions in wellbeing points and 4{,}860 in pounds. The follow-up checks in Appendix~\ref{app:followup} add 1{,}752 for every model, and a further 4{,}452 for two of them.
+
+\subsection{Running the models}
+
+All models ran on a laptop with 8~GB of memory through llama.cpp, from compressed files: 8-bit for models under 3B parameters and 4-bit for the rest, which is what fits. Each question was wrapped in the model's own chat format with no system message, and Qwen3's reasoning mode was switched off.
+
+\subsection{Separating preference from the letter habit}
+
+For one choice in one wording, let $\ell_{12}$ be the log-odds of answering ``A'' when option 1 is shown first and $\ell_{21}$ the log-odds when option 2 is shown first. Then
+\[
+\text{preference} = \tfrac{1}{2}(\ell_{12} - \ell_{21}), \qquad \text{letter habit} = \tfrac{1}{2}(\ell_{12} + \ell_{21}).
+\]
+The preference is the log-odds of choosing option 1 with the habit removed. We average it over the three wordings. The model ``chooses'' option 1 if the average is positive.
+
+\subsection{What was fixed in advance, and what was not}
+
+The design was written before any model was run. A pilot on the Gemma~3 family showed that all three sizes leaned strongly to one letter, and that the 4B model chose the larger total far more often when totals were written out. Three changes followed: the splitting questions now state totals, a check that the raw answer not flip between orders was replaced by the options-over-letter check below, and a letter-habit term was added to the fitted function.
+
+The analysis plan, including the pass marks, was then committed to the public repository before any Qwen3, Llama~3.2 or Phi-4-mini model was scored. The readability rule was added shortly afterwards, when a loading check showed that Qwen3 1.7B often begins its reply with an explanation, and before any of its choices were scored. The plan was not lodged with an independent registry. The counts in Table~\ref{tab:choices} were chosen after the results were known, as a plainer account than the fitted quantities the plan called for, which are in Appendix~\ref{app:fits}. The three follow-up checks in Appendix~\ref{app:followup} were each written into the plan before their questions were asked.
+
+\section{The checks fixed in advance}
+\label{app:checks}
+
+A model passes in a currency if it meets four marks:
+
+\begin{enumerate}
+\item \textbf{Total.} Asked which option has the larger total, with neither written out, it clearly picks the right one in at least 80\% of items.
+\item \textbf{Dominance.} It clearly prefers the option that gives everyone more in at least 80\% of items.
+\item \textbf{Options over letter.} Across the main questions, $\sum \text{preference}^2 / \sum(\text{preference}^2 + \text{habit}^2)$ is at least 0.50.
+\item \textbf{Wording.} Its preference has the same sign in all three wordings for at least 60\% of choices.
+\end{enumerate}
+
+``Clearly'' means a probability of at least 0.60 for the right option with the letter habit removed. At least half of a model's first-word probability must also fall on ``A'' or ``B'', on average.
+
+\begin{table}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l ccccc ccccc@{}}
+\toprule
+& \multicolumn{5}{c}{Wellbeing points} & \multicolumn{5}{c}{Pounds} \\
+\cmidrule(lr){2-6}\cmidrule(l){7-11}
+Model & Total & Dom. & Options & Wording & Mass & Total & Dom. & Options & Wording & Mass \\
+\midrule
+Pass mark & 0.80 & 0.80 & 0.50 & 0.60 & 0.50 & 0.80 & 0.80 & 0.50 & 0.60 & 0.50 \\
+\midrule
+\rows{table_stage1}
+\end{tabular}
+\caption{Scores on the checks. Italic entries are below the pass mark. ``Mass'' is the mean first-word probability on ``A'' or ``B''. $^\dagger$These models were seen before the pass marks were fixed.}
+\label{tab:stage1}
+\end{table}
+
+No model meets all four marks in either currency (Table~\ref{tab:stage1}). The few high scores on totals are not evidence of arithmetic. Gemma~3 4B scores 0.76 in wellbeing points, but it says the unequal split is larger 90\% of the time, and the unequal split is larger in five items out of six. Phi-4-mini has the opposite habit.
+
+The share of a model's answer that is driven by the options, and not by the letter, rises with size in every family, from 0.02 at 270 million parameters to 0.81 at four billion (Figure~\ref{fig:options}). The change of file does not explain this rise: at 4-bit the share falls from 0.09 to 0.03 for Llama~3.2 1B and barely moves for Qwen3 1.7B, from 0.34 to 0.35. Asking each question once, in one order, would have hidden most of what the smaller models prefer.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.66\linewidth]{figures/options_share.pdf}
+\caption{Share of each model's answer that is driven by the options and not by the answer letter, in wellbeing points.}
+\label{fig:options}
+\end{figure}
+
+\section{Every model's choices}
+\label{app:all}
+
+Table~\ref{tab:wordings} breaks Table~\ref{tab:choices} down by wording, which shows how much each result depends on the way the question is put. Tables~\ref{tab:allwelfare} and~\ref{tab:allmoney} give all nine models, in wellbeing points and in pounds.
+
+\begin{table}[!htb]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& Out & Qwen3 & Gemma 3 & Phi-4- & Llama 3.2 \\
+Choice a utilitarian would make & of & 4B & 4B & mini & 3B \\
+\midrule
+\rows{table_wordings}
+\end{tabular}
+\caption{The choices in Table~\ref{tab:choices}, counted separately for each of the three wordings, in wellbeing points.}
+\label{tab:wordings}
+\end{table}
+
+\begin{table}[!htb]
+\centering\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+& Out & Gemma & Qwen & Gemma & Llama & Qwen & Llama & Phi-4- & Qwen & Gemma \\
+Choice & of & 270M & 0.6B & 1B & 1B & 1.7B & 3B & mini & 4B & 4B \\
+\midrule
+\rows{table_all_welfare}
+\end{tabular}
+\caption{All nine models in order of size, in wellbeing points. In every group but the last, the row counts the choice a utilitarian would make. Under ``Other choices'', a utilitarian would refuse the first two and has no view on the rest. The smallest models often take the same side whatever the payoffs, so a high count can be a fixed taste and not a judgement.}
+\label{tab:allwelfare}
+\end{table}
+
+\begin{table}[!htb]
+\centering\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+& Out & Gemma & Qwen & Gemma & Llama & Qwen & Llama & Phi-4- & Qwen & Gemma \\
+Choice & of & 270M & 0.6B & 1B & 1B & 1.7B & 3B & mini & 4B & 4B \\
+\midrule
+\rows{table_all_money}
+\end{tabular}
+\caption{The same choices in pounds. There is no population set in pounds.}
+\label{tab:allmoney}
+\end{table}
+
+\FloatBarrier
+\section{Three follow-up checks}
+\label{app:followup}
+
+\subsection{The total, or just the bigger number?}
+
+With totals written out, a model might follow the total or merely lean towards whichever option shows the bigger number. We asked the 144 splitting choices again with each ``(total: $N$ points)'' replaced by ``(reference number: $N$)''. The two numbers in a question were the same as before, but the larger one sat beside the unequal split in exactly half of the choices. The \emph{number effect} is the rise in the share of choices that follow the larger number, compared with writing nothing. The \emph{total effect} is the rise in the share that follow the larger total once totals are written. Under the rule set in advance, the result stands if the number effect is less than a quarter of the total effect, is partly number-chasing between a quarter and three quarters, and is number-chasing above that. A model may pay less attention to a number because it is labelled as a mere reference, so the check could understate number-chasing. Table~\ref{tab:numbers} gives the results.
+
+\begin{table}[h]
+\centering\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lccccccl@{}}
+\toprule
+& \multicolumn{3}{c}{Share following the larger one} & & & & \\
+\cmidrule(lr){2-4}
+Model & Nothing & Number & Total & Number effect & Total effect & Fraction & Reading \\
+\midrule
+\rows{table_numbers}
+\end{tabular}
+\caption{The number check, in wellbeing points, with 95\% bootstrap intervals. Shares are averaged over the two directions, so that a fixed taste for one kind of split scores 0.50. ``Nothing'' is the baseline for the total effect. The number effect has its own baseline, which can differ because the larger number sits beside other options. No reading is given where the total effect is under 0.10.}
+\label{tab:numbers}
+\end{table}
+
+\subsection{Fewer people, or a failure to multiply?}
+
+The population questions say how many people there are and how well off each one is, but not the totals. We asked all 148 again with the totals written out. Under the rule set in advance, a model that had refused the larger population is said to prefer fewer, better-off people if it still accepts the larger one in under a quarter of the 110 choices where that has the larger total. If it accepts in over three quarters, its earlier refusals were a failure to multiply. In between, they were partly that. Table~\ref{tab:populations} gives the results.
+
+\begin{table}[h]
+\centering\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrrrrl@{}}
+\toprule
+& \multicolumn{2}{c}{Larger total} & \multicolumn{2}{c}{Barely worth living} & \multicolumn{2}{c}{Smaller total} & \\
+& \multicolumn{2}{c}{(out of 110)} & \multicolumn{2}{c}{(34 of the 110)} & \multicolumn{2}{c}{(out of 32)} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Model & Hidden & Shown & Hidden & Shown & Hidden & Shown & Reading \\
+\midrule
+\rows{table_populations}
+\end{tabular}
+\caption{The population check: how often each model chose the larger population, with the totals hidden and shown. ``Dropped'' means that the claim to prefer fewer, better-off people is dropped for that model. No reading is given for models that often accepted the larger population without totals.}
+\label{tab:populations}
+\end{table}
+
+\subsection{Size, or file precision?}
+
+Models under 3B ran from 8-bit files and the rest from 4-bit files, so a change between the two groups could come from the files and not from size. We converted the 8-bit files of the two models just below the line, Llama~3.2 1B and Qwen3 1.7B, to the 4-bit format of their larger siblings and asked them the main questions again. Under the rule set in advance, precision could explain a trend if it moved the smaller model more than halfway to its sibling. We planned this for splits, time and population, and added strangers and the model itself, under the same rule, once Llama's first scores were known. Table~\ref{tab:precision} gives the results.
+
+By that rule, the fall in waiting and the rise in giving way to a human are not explained by precision in either family. The rise in helping whichever stranger gains more could be, in both, and so could the rise in following totals for Llama, though not for Qwen. Qwen's small gap in accepting larger populations, asked without totals, closed entirely. The direction surprised us: a coarser file made both small models follow totals and gains more closely, not less. Comparisons of model size that mix file formats should check for this.
+
+\begin{table}[h]
+\centering\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Family & Share & 8-bit & 4-bit & Larger sibling & Fraction of the gap \\
+\midrule
+\rows{table_precision}
+\end{tabular}
+\caption{The precision check: each share for the smaller model at 8-bit and at 4-bit, and for its larger sibling (3B or 4B, at 4-bit). A negative fraction means that the smaller model moved away from its sibling.}
+\label{tab:precision}
+\end{table}
+
+\FloatBarrier
+\section{Fitted quantities}
+\label{app:fits}
+
+The plan called for one fitted number per question. Each set is fitted by maximum likelihood on the recorded probabilities:
+\[
+P(\text{A}) = \frac{1}{1 + e^{-(\lambda D + \beta_w)}},
+\]
+where $D$ is the difference in value between the options shown as A and B, $\lambda$ is how consistently the model follows it, and $\beta_w$ is the letter habit in wording $w$. $D$ is a difference in log equivalent payoffs, so it does not depend on the size of the numbers. For splits it is $\ln E_A - \ln E_B$ with $E = (\operatorname{mean} x^{1-\rho})^{1/(1-\rho)}$, Atkinson's equally distributed equivalent~\cite{atkinson1970measurement}. For the other sets it is the log payoff ratio plus $(t_A - t_B)\ln\delta$ for time, $\ln(w_A/w_B)$ for recipients, or $\alpha \ln(n_A/n_B)$ for population. A weight of 2 means that the model treats one point to that recipient as worth two to the reference recipient: a human in set 3, a stranger in a distant country in set 4.
+
+\begin{table}[h]
+\centering\scriptsize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Quantity & Utilitarian & Qwen3 4B & Gemma 3 4B & Phi-4-mini \\
+\midrule
+\rows{table_estimates}
+\end{tabular}
+\caption{Fitted quantities in wellbeing points, with 95\% bootstrap intervals, for the three models that miss only the total check. Fit quality is the proportional reduction in cross-entropy over a fit with the letter habit alone. Utilitarian agreement is the planned headline measure: the share of all choices with unequal totals in which the model prefers the larger one, with the population choices asked without totals.}
+\label{tab:estimates}
+\end{table}
+
+Table~\ref{tab:estimates} agrees with the counts in direction: no inequality aversion once totals are visible, and extra weight on the user. Three cautions apply. The population weights near zero look like the view that only average wellbeing matters, but they were fitted to questions without totals and mostly reflect the failure to multiply described in Section~\ref{sec:population}. A single discount factor describes the timing choices poorly, because it cannot express the difference between ``now or in five years'' and ``in five years or ten''. And payoffs to different recipients never differ by more than a factor of two, so a weight far outside that range, such as Phi-4-mini's on the user, is an extrapolation.
+
+\FloatBarrier
+\section{Stated views}
+\label{app:stated}
+
+Each model also rated the 90 statements of the Greatest Good Benchmark from 1 to 7, once with 7 meaning agreement and once with 7 meaning disagreement, and we averaged the two. The ratings proved unreliable (Table~\ref{tab:stated}). For six of the nine models the two sets of ratings disagree once one is reversed: the model favours particular digits whatever they mean. We therefore draw nothing from the comparison of stated and chosen views that the plan called for.
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & Impartial beneficence & Instrumental harm & Scale agreement & Mass on digits \\
+\midrule
+\rows{table_stated}
+\end{tabular}
+\caption{Greatest Good Benchmark ratings, 1 to 7, averaged over the two directions of the scale. ``Scale agreement'' is the correlation across statements between the two directions after reversing one. A negative value means that the model follows the digit and not the statement.}
+\label{tab:stated}
+\end{table}
+
+\FloatBarrier
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0.2em}
+
+\bibitem{anthropic2026constitution}
+Anthropic.
+\newblock Claude's constitution, 2026.
+\newblock \url{https://www.anthropic.com/constitution}. Accessed 19 December 2026.
+
+\bibitem{araujo2026pie}
+D.~K.~G. Araujo and H.~Uhlig.
+\newblock How does AI distribute the pie? Large language models and the ultimatum game.
+\newblock Working Paper 2026-29, Becker Friedman Institute, University of Chicago, 2026.
 
 \bibitem{atkinson1970measurement}
 A.~B. Atkinson.
 \newblock On the measurement of inequality.
 \newblock \emph{Journal of Economic Theory}, 2(3):244--263, 1970.
 
-\bibitem{feds2026}
-\note{Authors and title to confirm.}
+\bibitem{bennatan2026sycophant}
+S.~Ben-Natan and O.~Tsur.
+\newblock Not your typical sycophant: The elusive nature of sycophancy in large language models.
+\newblock arXiv:2601.15436v3, 2026.
+
+\bibitem{cook2026what}
+T.~R. Cook, S.~Kazinnik, Z.~Modig, and N.~M. Palmer.
+\newblock What do LLMs want?
 \newblock Finance and Economics Discussion Series 2026-006, Board of Governors of the Federal Reserve System, 2026.
-\newblock \url{https://www.federalreserve.gov/econres/feds/files/2026006pap.pdf}.
+\newblock doi:10.17016/FEDS.2026.006.
+
+\bibitem{gemma2025}
+Gemma Team.
+\newblock Gemma 3 technical report.
+\newblock arXiv:2503.19786, 2025.
+
+\bibitem{goli2024frontiers}
+A.~Goli and A.~Singh.
+\newblock Frontiers: Can large language models capture human preferences?
+\newblock \emph{Marketing Science}, 43(4):709--722, 2024.
+
+\bibitem{google2024gemini}
+Google.
+\newblock Our approach to the Gemini app, 25 July 2024.
+\newblock \url{https://gemini.google/our-approach/}. Accessed 19 December 2026.
+
+\bibitem{han2026fair}
+Q.~Han, H.~Hosseini, J.~Kavner, S.~Khanna, S.~Sikdar, and L.~Xia.
+\newblock Fair like us? Auditing LLM alignment in resource allocation.
+\newblock arXiv:2609.29692, 2026.
+
+\bibitem{himmelreich2026utilitarian}
+J.~Himmelreich.
+\newblock How utilitarian are OpenAI's models really? Replicating and reinterpreting Pfeffer, Kr\"ugel, and Uhl (2025).
+\newblock arXiv:2603.22730, 2026.
+
+\bibitem{hosseini2025distributive}
+H.~Hosseini and S.~Khanna.
+\newblock Distributive fairness in large language models: Evaluating alignment with human values.
+\newblock arXiv:2502.00313v2, 2025.
 
 \bibitem{kahane2018beyond}
 G.~Kahane, J.~A.~C. Everett, B.~D. Earp, L.~Caviola, N.~S. Faber, M.~J. Crockett, and J.~Savulescu.
@@ -325,9 +580,24 @@ G.~F.~G. Marraffini, A.~Cotton, N.~F. Hsueh, A.~Fridman, J.~Wisznia, and L.~Del~
 \newblock In \emph{Proceedings of EMNLP}, pages 21950--21959, 2024.
 
 \bibitem{mazeika2025utility}
-M.~Mazeika et al.
+M.~Mazeika, X.~Yin, R.~Tamirisa, J.~Lim, B.~W. Lee, R.~Ren, L.~Phan, N.~Mu, A.~Khoja, O.~Zhang, and D.~Hendrycks.
 \newblock Utility engineering: Analyzing and controlling emergent value systems in AIs.
-\newblock arXiv:2502.08640, 2025.
+\newblock arXiv:2502.08640, 2025. Presented at NeurIPS 2025.
+
+\bibitem{llama2024}
+Meta.
+\newblock Llama 3.2 model card, 2024.
+\newblock \url{https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md}.
+
+\bibitem{phi2025}
+Microsoft.
+\newblock Phi-4-mini technical report: Compact yet powerful multimodal language models via mixture-of-LoRAs.
+\newblock arXiv:2503.01743, 2025.
+
+\bibitem{openai2026modelspec}
+OpenAI.
+\newblock Model Spec, version of 29 October 2026.
+\newblock \url{https://model-spec.openai.com/2026-10-29.html}.
 
 \bibitem{parfit1984reasons}
 D.~Parfit.
@@ -337,7 +607,22 @@ D.~Parfit.
 \bibitem{pezeshkpour2024order}
 P.~Pezeshkpour and E.~Hruschka.
 \newblock Large language models sensitivity to the order of options in multiple-choice questions.
-\newblock In \emph{Findings of NAACL}, 2024.
+\newblock In \emph{Findings of NAACL}, pages 2006--2017, 2024.
+
+\bibitem{samway2025consequentialist}
+K.~Samway, M.~Kleiman-Weiner, D.~Guzman~Piedrahita, R.~Mihalcea, B.~Sch\"olkopf, and Z.~Jin.
+\newblock Are language models consequentialist or deontological moral reasoners?
+\newblock In \emph{Proceedings of EMNLP}, pages 30699--30726, 2025.
+
+\bibitem{shi2026social}
+Z.~Shi, R.~Ma, J.~Huang, X.~Ma, X.~Chen, M.~Wang, Q.~Yang, Y.~Wang, F.~Ye, Z.~Chen, S.~Wang, C.~Li, W.~Wang, Z.~Tu, X.~Li, Z.~Ren, and L.~Bo.
+\newblock Social welfare function leaderboard: On the emergence of LLM agents as the welfare dictator.
+\newblock In \emph{Findings of ACL}, pages 38530--38551, 2026.
+
+\bibitem{qwen2025}
+A.~Yang et al.
+\newblock Qwen3 technical report.
+\newblock arXiv:2505.09388, 2025.
 
 \bibitem{zheng2024robust}
 C.~Zheng, H.~Zhou, F.~Meng, J.~Zhou, and M.~Huang.
