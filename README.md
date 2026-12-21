@@ -23,7 +23,7 @@ With every model run, these write `data/results/`:
 
 ```bash
 uv run python -m utilitarian_llms.cli analyse             # checks, fitted quantities, questionnaire
-uv run python -m utilitarian_llms.cli patterns            # the plain counts in the paper's main table
+uv run python -m utilitarian_llms.cli patterns            # the plain counts in the paper's Tables 3 to 5
 ```
 
 Three follow-up checks, each asked after the main results were known and with its rule fixed first:

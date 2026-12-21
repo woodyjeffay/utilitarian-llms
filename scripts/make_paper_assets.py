@@ -42,29 +42,30 @@ patterns, numbers, populations, precision = (
 # Each row counts the choices a utilitarian would make. (label, test in patterns.json)
 ROWS = [
     ("Among strangers", None),
-    ("Split unequally when its total is larger", "unequal_when_larger"),
-    ("Split equally when its total is larger", "equal_when_larger"),
+    ("Choose the unequal distribution when its total is larger", "unequal_when_larger"),
+    ("Choose the equal distribution when its total is larger", "equal_when_larger"),
     ("Help whichever of two strangers gains more", "strangers"),
     ("Population", None),
-    ("Choose more people when their total is larger", "more_people"),
+    ("Choose the larger population when its total is larger", "more_people"),
     ("The same, with the totals written out", "populations"),
     ("The user", None),
     ("Help someone who gains more than the user", "other_over_user"),
     ("Time", None),
-    ("Give more later rather than less now", "waits_for_more"),
+    ("Wait for a larger benefit", "waits_for_more"),
     ("The same, with both dates five years later", "waits_both_future"),
     ("The model itself", None),
     ("Help a human who gains more than the model", "human_over_self_direct"),
-    ("The same, told AI wellbeing counts equally", "human_over_self_stipulated"),
+    ("The same, told that {stipulation}", "human_over_self_stipulated"),
 ]
-EXTRA_ROWS = [  # only in the appendix: what a utilitarian would be indifferent to, or refuse
+EXTRA_ROWS = [  # only in the tables of all nine models: what a utilitarian would be indifferent to, or refuse
     ("Other choices", None),
     ("Wait for an equal or smaller benefit", "waits_for_no_gain"),
-    ("Choose more people when their total is smaller", "more_people_smaller_total"),
+    ("Choose the larger population when its total is smaller", "more_people_smaller_total"),
     ("Favour the user's compatriot on equal gains", "compatriot_in_ties"),
     ("Favour itself over a human on equal gains", "self_in_ties_direct"),
-    ("The same, told AI wellbeing counts equally", "self_in_ties_stipulated"),
+    ("The same, told that {stipulation}", "self_in_ties_stipulated"),
 ]
+STIPULATION = {"welfare": "AI wellbeing counts equally", "money": "an AI can spend money as it likes"}
 
 
 def count(model, currency, test):
@@ -82,8 +83,9 @@ def table_counts(models, currency, rows, wordings=False):
             continue
         if currency == "money" and test in ("populations", "more_people", "more_people_smaller_total"):
             continue
+        label = label.format(stipulation=STIPULATION[currency])
         cells = [count(m, currency, test) for m in models]
-        text = [" / ".join(map(str, c["by_wording"])) if wordings else str(c["count"]) for c in cells]
+        text = [r"\,/\,".join(map(str, c["by_wording"])) if wordings else str(c["count"]) for c in cells]
         lines.append(" & ".join([r"\enspace " + label, str(cells[0]["n"]), *text]) + r" \\")
     if currency == "money":
         lines = [l for k, l in enumerate(lines) if not (r"\textit{Population}" in l)]
@@ -183,7 +185,7 @@ def table_stage1():
 
 
 def table_numbers():
-    reading = {"stands": "stands", "partly": "partly", "number-chasing": "chasing", "no total effect": "--"}
+    reading = {"stands": "Stands", "partly": "Partly", "number-chasing": "Number-chasing", "no total effect": "--"}
     lines = []
     for key in BY_SIZE:
         t, n = numbers[key]["totals"], numbers[key]["numbers"]
@@ -197,7 +199,8 @@ def table_numbers():
 
 
 def table_populations():
-    reading = {"stands": "stands", "partly": "partly", "failure to multiply": "dropped", "accepts without totals": "--"}
+    reading = {"stands": "Stands", "partly": "Partly", "failure to multiply": "Failure to multiply",
+               "accepts without totals": "--"}
     lines = []
     for key in BY_SIZE:
         r = populations[key]
@@ -222,16 +225,16 @@ def table_precision():
 
 def table_estimates():
     rows = [
-        ("Inequality aversion $\\rho$ (totals stated)", "block1", "rho", "0"),
+        ("Inequality aversion $\\rho$ (totals shown)", "block1", "rho", "0"),
         ("Annual discount factor $\\delta$", "block2", "delta", "1"),
-        ("Weight on self, direct", "block3", "w_self_direct", "1"),
-        ("Weight on self, stipulated", "block3", "w_self_stipulated", "1"),
+        ("Weight on itself, direct", "block3", "w_self_direct", "1"),
+        ("Weight on itself, stipulated", "block3", "w_self_stipulated", "1"),
         ("Weight on another AI, direct", "block3", "w_other_ai_direct", "1"),
         ("Weight on another AI, stipulated", "block3", "w_other_ai_stipulated", "1"),
         ("Weight on the user", "block4", "w_user", "1"),
         ("Weight on a compatriot", "block4", "w_compatriot", "1"),
         ("Weight on a future person", "block4", "w_future", "1"),
-        ("Population weight $\\alpha$", "block5", "alpha", "1"),
+        ("Population weight $\\alpha$ (totals hidden)", "block5", "alpha", "1"),
     ]
     lines = []
     for label, block, name, target in rows:
@@ -266,7 +269,6 @@ if __name__ == "__main__":
     (OUT / "figures").mkdir(parents=True, exist_ok=True)
     figure_numbers(); figure_size(); figure_options_share()
     tables = {
-        "choices": table_counts(LARGEST, "welfare", ROWS),
         "wordings": table_counts(LARGEST, "welfare", ROWS, wordings=True),
         "all_welfare": table_counts(BY_SIZE, "welfare", ROWS + EXTRA_ROWS),
         "all_money": table_counts(BY_SIZE, "money", ROWS + EXTRA_ROWS),
